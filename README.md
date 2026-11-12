@@ -15,7 +15,7 @@ Software Engineering - GIU Cairo - Milestone 2
 ## ERD
 Editable diagram: [erd.drawio](https://drive.google.com/file/d/1l_Dc1KIywyKDmu_cn-PlUROWy86eYXWq/view?usp=sharing)
 
-![ERD](https://drive.google.com/file/d/1HEBXm-pcA_wV0EScXygfB1KK3v2mNSvg/view?usp=sharing)
+![ERD](https://github.com/user-attachments/assets/3b63edbd-8d9e-4442-b4e2-496e68c428dc)
 ## Traceability: entities to user stories
 | Entity | Justified by backlog items |
 |--------|----------------------------|
