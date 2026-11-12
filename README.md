@@ -13,9 +13,9 @@ Software Engineering - GIU Cairo - Milestone 2
 | Ziad Tarek | 16007692 | Member |
 | Ahmed Kenawy | 16009101 | Member |
 ## ERD
-Editable diagram: [erd.drawio](docs/erd.drawio)
+Editable diagram: [erd.drawio](https://drive.google.com/file/d/1l_Dc1KIywyKDmu_cn-PlUROWy86eYXWq/view?usp=sharing)
 
-![ERD](docs/erd.png)
+![ERD](https://drive.google.com/file/d/1HEBXm-pcA_wV0EScXygfB1KK3v2mNSvg/view?usp=sharing)
 ## Traceability: entities to user stories
 | Entity | Justified by backlog items |
 |--------|----------------------------|
