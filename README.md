@@ -1,6 +1,4 @@
-# smart-bike-rental-PedalTech
-Smart Bike Rental App — GIU Software Engineering
-# Smart Bike Rental App - <Team Name>
+# Smart Bike Rental App - PedalTech
 Software Engineering - GIU Cairo - Milestone 2
 ## Team
 | Name | ID | Role in team |
