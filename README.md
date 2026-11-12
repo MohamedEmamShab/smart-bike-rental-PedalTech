@@ -41,6 +41,6 @@ Editable diagram: [erd.drawio](https://drive.google.com/file/d/1l_Dc1KIywyKDmu_c
 | fines | Damage Fines |
 | safety_notices, safety_notice_dismissals | Safety Rules, Dismissible Safety Notifications |
 ## Database
-- DBMS: PostgreSQL <version>
+- DBMS: PostgreSQL 8
 - Database name: smart_bike_rental
 - Scripts are in the ‘schema/‘ folder; run them in numeric order.
