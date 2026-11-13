@@ -1,4 +1,3 @@
-sql
 -- =====================================================================
 -- Smart Bike Rental App - Milestone 2
 -- 01_create_tables.sql  (run on an EMPTY database: smart_bike_rental)
