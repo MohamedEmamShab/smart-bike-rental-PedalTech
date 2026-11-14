@@ -1,4 +1,4 @@
--- 03_seed_data.sql  (run after 01 and 02)
+-- 03_seed_data.sql  (run after 01_create_tables.sql and 02_constraints_indexes.sql)
 INSERT INTO users (email, password_hash, full_name, phone, date_of_birth, role, is_university_member) VALUES
  ('ahmed@giu-uni.de',  'hash_1', 'Ahmed Samir',   '+20 111 000 0001', '2004-03-12', 'rider',   TRUE),
  ('sara@giu-uni.de',   'hash_2', 'Sara Mostafa',  '+20 111 000 0002', '2005-07-01', 'rider',   TRUE),
