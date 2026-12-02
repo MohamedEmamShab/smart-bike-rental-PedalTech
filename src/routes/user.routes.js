@@ -1,9 +1,12 @@
 const router = require('express').Router();
+const ctrl = require('../controllers/user.controller');
+const { authenticate } = require('../middleware/auth');
+const { allowOnly } = require('../middleware/validate');
 
-// Owner: Ayad (/me), Youssef (/me/stats). Mounted at /api/users by routes/index.js.
-// Endpoints to add (see the work plan, section 4):
-//   GET   /me        JWT  own profile                (Ayad)
-//   PATCH /me        JWT  update name, phone         (Ayad)
-//   GET   /me/stats  JWT  km, CO2, kcal totals       (Youssef; keep it above any /:id route)
+// Owner: Ayad (/me). Mounted at /api/users.
+router.get('/me', authenticate, ctrl.getMe);
+router.patch('/me', authenticate, allowOnly('full_name', 'phone'), ctrl.updateMe);
+
+// ---- Youssef: GET /me/stats goes here (keep it above any /:id route) ----
 
 module.exports = router;
