@@ -1,0 +1,40 @@
+{
+  "name": "pedaltech-api",
+  "version": "1.0.0",
+  "description": "PedalTech smart bike rental API (CSEN303 Milestone 3)",
+  "main": "src/server.js",
+  "directories": {
+    "doc": "docs"
+  },
+  "scripts": {
+    "test": "jest --runInBand",
+    "dev": "nodemon src/server.js",
+    "start": "node src/server.js"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/MohamedEmamShab/smart-bike-rental-PedalTech.git"
+  },
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/MohamedEmamShab/smart-bike-rental-PedalTech/issues"
+  },
+  "homepage": "https://github.com/MohamedEmamShab/smart-bike-rental-PedalTech#readme",
+  "dependencies": {
+    "bcrypt": "^6.0.0",
+    "cors": "^2.8.6",
+    "dotenv": "^18.0.10",
+    "express": "^5.3.0",
+    "express-rate-limit": "^8.7.5",
+    "helmet": "^8.3.0",
+    "jsonwebtoken": "^9.0.3",
+    "morgan": "^1.12.1",
+    "pg": "^8.23.1",
+    "qrcode": "^1.5.4"
+  },
+  "devDependencies": {
+    "jest": "^30.5.2",
+    "nodemon": "^3.1.14",
+    "supertest": "^7.3.2"
+  }
+}
