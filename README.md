@@ -72,26 +72,76 @@ Middleware order in `app.js`: helmet → cors → morgan → JSON body (100 kb) 
 ### Postman
 Collection link: _to be added_ · exported collection: `postman/`
 
-### Endpoints → user stories
-| Endpoint | Access | User story |
-|----------|--------|------------|
-| POST /api/auth/register | public | University Email Login |
-| POST /api/auth/login | public | University Email Login, Basic Security and Permissions |
-| GET /api/users/me | JWT | Basic Settings, Account Privacy |
-| PATCH /api/users/me | JWT | Basic Settings |
-| GET /api/users/me/stats | JWT | Ride Completion Confirmation |
-| GET /api/stations | JWT | Parking Stations |
-| POST /api/stations | admin | Parking Stations, Admin Dashboard |
-| GET /api/bikes | JWT | Available Bikes Map |
-| POST /api/bikes | admin | Admin Dashboard, QR-Code Bike Unlocking |
-| PATCH /api/bikes/:id/status | admin | Maintenance Management |
-| POST /api/bikes/:id/unlock | rider | QR-Code Bike Unlocking, Prevent Duplicate Rentals, One Active Ride per User |
-| GET /api/bikes/:id/lock-status | device | Physical Smart-Lock Integration |
-| POST /api/bikes/:id/location | device | Available Bikes Map, Real-Time Geofencing |
-| GET /api/bikes/:id/location | JWT | Available Bikes Map |
-| POST /api/rentals/:id/end | JWT | Ride Completion Confirmation, Return-Location Validation, Ride Cost Calculation |
-| GET /api/rentals/history | JWT | One-Time Rental |
-| POST /api/reports | JWT | Broken-Bike Support, Damage Verification and Disputes |
-| GET /api/reports | admin | Damage Verification and Disputes |
-| GET /api/admin/stats | admin | Admin Dashboard |
+### User story IDs
+The Milestone 1 backlog lists the stories by name only. We number them in the M1 order: US-001 to US-022 are the Version 1 priority objectives and US-023 to US-035 are the later objectives. Branch names use these IDs (e.g. `feature/US-003-unlock-rentals`).
 
+<details>
+<summary>Full list (35 stories)</summary>
+
+| ID | Version 1 (priority) |
+|----|----------------------|
+| US-001 | University Email Login |
+| US-002 | Available Bikes Map |
+| US-003 | QR-Code Bike Unlocking |
+| US-004 | Parking Stations |
+| US-005 | Green and Red Riding Zones |
+| US-006 | In-App Wallet |
+| US-007 | Ride Cost Calculation |
+| US-008 | Outstanding Ride Balance |
+| US-009 | Student Discounts |
+| US-010 | One-Time Rental |
+| US-011 | Start and End Destinations |
+| US-012 | Broken-Bike Support |
+| US-013 | Safety Rules |
+| US-014 | Basic Settings |
+| US-015 | Prevent Two Users from Renting the Same Bike |
+| US-016 | One Active Ride per User |
+| US-017 | Ride Completion Confirmation |
+| US-018 | Return-Location Validation |
+| US-019 | Admin Dashboard |
+| US-020 | Wallet Transaction History |
+| US-021 | Basic Security and Permissions |
+| US-022 | Account Privacy |
+
+| ID | Later versions |
+|----|----------------|
+| US-023 | Subscription Plans |
+| US-024 | Rating System |
+| US-025 | Damage Fines |
+| US-026 | Dismissible Safety Notifications |
+| US-027 | Advanced Return-Station Features |
+| US-028 | Password Recovery |
+| US-029 | Support Ticket Tracking |
+| US-030 | Maintenance Management |
+| US-031 | Damage Verification and Disputes |
+| US-032 | Advanced Map Navigation |
+| US-033 | Real-Time Geofencing |
+| US-034 | Physical Smart-Lock Integration |
+| US-035 | Admin Analytics |
+
+</details>
+
+### Endpoints → user stories
+| Endpoint | Access | User stories |
+|----------|--------|--------------|
+| POST /api/auth/register | public | US-001 University Email Login, US-021 Basic Security and Permissions |
+| POST /api/auth/login | public | US-001 University Email Login, US-021 Basic Security and Permissions |
+| GET /api/users/me | JWT | US-014 Basic Settings, US-022 Account Privacy |
+| PATCH /api/users/me | JWT | US-014 Basic Settings |
+| GET /api/users/me/stats | JWT | US-017 Ride Completion Confirmation |
+| GET /api/stations | JWT | US-004 Parking Stations |
+| POST /api/stations | admin | US-004 Parking Stations, US-019 Admin Dashboard |
+| GET /api/bikes | JWT | US-002 Available Bikes Map |
+| POST /api/bikes | admin | US-019 Admin Dashboard, US-003 QR-Code Bike Unlocking |
+| PATCH /api/bikes/:id/status | admin | US-030 Maintenance Management, US-019 Admin Dashboard |
+| POST /api/bikes/:id/unlock | rider | US-003 QR-Code Bike Unlocking, US-010 One-Time Rental, US-015 Prevent Two Users from Renting the Same Bike, US-016 One Active Ride per User |
+| GET /api/bikes/:id/lock-status | device | US-034 Physical Smart-Lock Integration |
+| POST /api/bikes/:id/location | device | US-002 Available Bikes Map, US-033 Real-Time Geofencing |
+| GET /api/bikes/:id/location | JWT | US-002 Available Bikes Map |
+| POST /api/rentals/:id/end | JWT | US-017 Ride Completion Confirmation, US-018 Return-Location Validation, US-007 Ride Cost Calculation, US-011 Start and End Destinations |
+| GET /api/rentals/history | JWT | US-010 One-Time Rental, US-011 Start and End Destinations |
+| POST /api/reports | JWT | US-012 Broken-Bike Support |
+| GET /api/reports | admin | US-031 Damage Verification and Disputes, US-019 Admin Dashboard |
+| GET /api/admin/stats | admin | US-019 Admin Dashboard, US-035 Admin Analytics |
+
+US-030 (Maintenance Management) and US-034 (Physical Smart-Lock Integration) are "later" objectives in M1; the Milestone 3 brief requires their endpoints now, so they are delivered early.
