@@ -7,6 +7,11 @@ const { isEmail, isIsoDate, isNonEmptyString } = require('../middleware/validate
 const SALT_ROUNDS = 10;
 const MIN_AGE_YEARS = 15; // same rule as the CHECK on users.date_of_birth
 
+// Login compares against this hash when the email is unknown, so a wrong email
+// takes as long as a wrong password and response times don't reveal which
+// emails are registered. No real password matches it.
+const DUMMY_HASH = bcrypt.hashSync('no-user-has-this-password', SALT_ROUNDS);
+
 // Columns that are safe to send back. password_hash is never returned.
 const PUBLIC_USER_COLUMNS = `user_id, email, full_name, phone, date_of_birth::text AS date_of_birth,
   role, is_university_member, created_at`;
@@ -79,7 +84,8 @@ async function login({ email, password }) {
     [email.trim().toLowerCase()],
   );
   const user = rows[0];
-  const passwordOk = user ? await bcrypt.compare(password, user.password_hash) : false;
+  // Always run bcrypt (see DUMMY_HASH) so unknown emails are not answered faster.
+  const passwordOk = await bcrypt.compare(password, user ? user.password_hash : DUMMY_HASH);
   if (!user || !passwordOk || !user.is_active || user.deleted_at) {
     throw new HttpError(401, 'Invalid email or password');
   }
