@@ -5,7 +5,8 @@ const jwt = require('jsonwebtoken');
 // On success sets req.user = { id, role } and passes control on; otherwise 401.
 function authenticate(req, res, next) {
   const [scheme, token] = (req.headers.authorization || '').split(' ');
-  if (scheme !== 'Bearer' || !token) {
+  // The scheme name is case-insensitive (RFC 6750), so "bearer" is accepted too.
+  if (scheme?.toLowerCase() !== 'bearer' || !token) {
     return res.status(401).json({ error: 'Missing token' });
   }
 
