@@ -11,6 +11,35 @@ const router = require('express').Router();
 //   GET   /:id/location    JWT     app reads lat, lng                      (Youssef)
 // Each owner adds their routes in their own commented block below.
 
+// ---- Asser: bikes ----
+const bikeCtrl = require('../controllers/bike.controller');
+const bikeAuth = require('../middleware/auth');
+const bikeValidate = require('../middleware/validate');
+
+router.get(
+  '/',
+  bikeAuth.authenticate,
+  bikeCtrl.list,
+);
+
+router.post(
+  '/',
+  bikeAuth.authenticate,
+  bikeAuth.authorize('admin'),
+  bikeCtrl.create,
+);
+
+router.patch(
+  '/:id/status',
+  bikeAuth.authenticate,
+  bikeAuth.authorize('admin'),
+  bikeValidate.validateId(),
+  bikeValidate.allowOnly('status'),
+  bikeValidate.requireBody('status'),
+  bikeCtrl.setStatus,
+);
+// ---- end of Asser: bikes ----
+
 // ---- Unlock (Ayad, took over Ahmed's part) ----
 // This block requires what it needs under its own names, so it doesn't clash
 // with the imports Asser and Youssef add at the top of the file.
