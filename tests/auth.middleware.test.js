@@ -33,6 +33,13 @@ describe('authenticate', () => {
     expect(res.status).toHaveBeenCalledWith(401);
   });
 
+  test('lowercase "bearer" scheme is accepted (RFC 6750)', () => {
+    const req = { headers: { authorization: `bearer ${sign({ sub: 7, role: 'rider' })}` } };
+    const { next } = run(authenticate, req);
+    expect(next).toHaveBeenCalled();
+    expect(req.user).toEqual({ id: 7, role: 'rider' });
+  });
+
   test('garbage token -> 401', () => {
     const { res } = run(authenticate, { headers: { authorization: 'Bearer abc' } });
     expect(res.status).toHaveBeenCalledWith(401);
