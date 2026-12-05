@@ -3,7 +3,7 @@ const HttpError = require('../utils/httpError');
 const { isNonEmptyString } = require('../middleware/validate');
 
 // Allowed values of damage_reports.status (same as the CHECK in the schema).
-const REPORT_STATUSES = ['pending', 'verified', 'rejected'];
+const REPORT_STATUSES = ['reported', 'verified', 'rejected'];
 const MAX_DESCRIPTION = 1000;
 const MAX_INT4 = 2147483647; // largest value PostgreSQL's INT column accepts
 
@@ -14,7 +14,7 @@ function toPositiveInt(value) {
 }
 
 // POST /api/reports: any logged-in user reports a damaged bike (US-012).
-// The report starts as 'pending'; an admin verifies it later (US-031).
+// The report starts as 'reported'; an admin verifies it later (US-031).
 // We do NOT change the bike's status here, otherwise any rider could take any
 // bike out of service just by posting a report.
 async function create(userId, body) {

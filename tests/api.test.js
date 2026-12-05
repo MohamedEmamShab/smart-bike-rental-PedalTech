@@ -50,6 +50,10 @@ describe('GET /api/reports', () => {
 
   test('admin with an unknown ?status= -> 400', () =>
     request(app).get('/api/reports?status=hacked').set(bearer(admin)).expect(400));
+
+  // 'pending' is not in the schema's CHECK (reported | verified | rejected)
+  test('admin with ?status=pending -> 400', () =>
+    request(app).get('/api/reports?status=pending').set(bearer(admin)).expect(400));
 });
 
 describe('GET /api/admin/stats', () => {

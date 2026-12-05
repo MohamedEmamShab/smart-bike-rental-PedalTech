@@ -15,7 +15,7 @@ async function getStats() {
               COALESCE(SUM(co2_saved_g), 0)::float AS total_co2_g
        FROM rentals WHERE status = 'completed'`,
     ),
-    pool.query("SELECT COUNT(*)::int AS count FROM damage_reports WHERE status = 'pending'"),
+    pool.query("SELECT COUNT(*)::int AS count FROM damage_reports WHERE status = 'reported'"),
     pool.query(
       `SELECT s.station_id, s.name, s.capacity,
               COUNT(b.bike_id)::int AS docked_bikes,
