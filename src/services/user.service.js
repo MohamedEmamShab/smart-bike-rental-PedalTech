@@ -44,4 +44,18 @@ async function updateProfile(userId, body) {
   return rows[0];
 }
 
-module.exports = { getById, updateProfile };
+async function getStats(userId) {
+  const { rows } = await pool.query(
+    `SELECT COUNT(*)::int AS total_rides,
+            COALESCE(SUM(distance_km), 0)::float AS total_km,
+            COALESCE(SUM(co2_saved_g), 0)::float AS total_co2_saved_g,
+            COALESCE(SUM(calories_burned), 0)::float AS total_calories,
+            COALESCE(ROUND(SUM(EXTRACT(EPOCH FROM (end_time - start_time))) / 60), 0)::int AS total_minutes
+     FROM rentals
+     WHERE user_id = $1 AND status = 'completed'`,
+    [userId],
+  );
+  return rows[0];
+}
+
+module.exports = { getById, updateProfile, getStats };

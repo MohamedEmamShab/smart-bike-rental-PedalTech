@@ -7,6 +7,7 @@ const { allowOnly } = require('../middleware/validate');
 router.get('/me', authenticate, ctrl.getMe);
 router.patch('/me', authenticate, allowOnly('full_name', 'phone'), ctrl.updateMe);
 
-// ---- Youssef: GET /me/stats goes here (keep it above any /:id route) ----
+// ---- Youssef: GET /me/stats (kept above any /:id route) ----
+router.get('/me/stats', authenticate, ctrl.getStats);
 
 module.exports = router;
