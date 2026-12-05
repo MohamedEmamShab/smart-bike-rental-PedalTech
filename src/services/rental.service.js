@@ -89,16 +89,21 @@ async function inTransaction(work) {
 // US-003 QR-Code Unlocking, US-010 One-Time Rental,
 // US-015 Prevent Two Users from Renting the Same Bike, US-016 One Active Ride per User.
 // ---------------------------------------------------------------------------
-async function unlock(userId, bikeId) {
+async function unlock(userId, bikeId, qrPayload) {
   try {
     return await inTransaction(async (db) => {
       // FOR UPDATE locks the bike row until COMMIT, so a second rider trying to
       // unlock the same bike waits here and then sees it is already rented.
       const { rows: [bike] } = await db.query(
-        'SELECT bike_id, station_id, status FROM bikes WHERE bike_id = $1 FOR UPDATE',
+        'SELECT bike_id, station_id, status, qr_code FROM bikes WHERE bike_id = $1 FOR UPDATE',
         [bikeId],
       );
       if (!bike) throw new HttpError(404, 'Bike not found');
+      // The scanned QR code must belong to this bike, so a rider can't unlock a
+      // bike just by guessing its id (US-003).
+      if (typeof qrPayload !== 'string' || qrPayload !== bike.qr_code) {
+        throw new HttpError(400, 'Invalid or expired QR code');
+      }
       if (bike.status !== 'available' || bike.station_id === null) {
         throw new HttpError(409, 'Bike is not available');
       }
@@ -108,15 +113,8 @@ async function unlock(userId, bikeId) {
         [userId],
       );
       if (active) throw new HttpError(409, 'You already have an active ride');
-
-      // Outstanding Ride Balance (US-008): unpaid rides must be settled first.
-      const { rows: [{ owed }] } = await db.query(
-        'SELECT COALESCE(SUM(outstanding_amount), 0)::float AS owed FROM rentals WHERE user_id = $1',
-        [userId],
-      );
-      if (owed > 0) {
-        throw new HttpError(409, `Please pay your outstanding balance of ${owed.toFixed(2)} first`);
-      }
+      // An unpaid balance from earlier rides does NOT block unlocking: it is
+      // collected when this ride ends (see end(), US-008).
 
       const { rows: [rental] } = await db.query(
         `INSERT INTO rentals AS r (user_id, bike_id, start_station_id)
@@ -209,21 +207,58 @@ async function end(userId, rentalId, body) {
       }
     }
 
-    // Payment: the wallet can't go below 0 (CHECK constraint), so charge what it
-    // holds and record the rest on the rental as outstanding_amount (US-008).
+    // Payment (US-008 Outstanding Ride Balance). The wallet can't go below 0
+    // (CHECK constraint), so it pays what it can, in this order:
+    //   1. unpaid amounts from earlier rides, oldest first ('outstanding_payment')
+    //   2. this ride ('ride_charge')
+    // Whatever is still unpaid stays as outstanding_amount on its own rental and is
+    // collected again at the end of the next ride. It can't be moved onto this
+    // rental, because the schema requires outstanding_amount <= total_cost.
     const { rows: [wallet] } = await db.query(
       'SELECT wallet_id, balance FROM wallets WHERE user_id = $1 FOR UPDATE',
       [userId],
     );
-    const balanceCents = wallet ? Math.round(Number(wallet.balance) * 100) : 0;
-    const chargedCents = Math.min(balanceCents, costCents);
-    if (chargedCents > 0) {
-      await db.query('UPDATE wallets SET balance = balance - $2 WHERE wallet_id = $1', [wallet.wallet_id, toMoney(chargedCents)]);
-      await db.query(
-        `INSERT INTO wallet_transactions (wallet_id, rental_id, amount, transaction_type)
-         VALUES ($1, $2, $3, 'ride_charge')`,
-        [wallet.wallet_id, rentalId, toMoney(chargedCents)],
-      );
+    let availableCents = wallet ? Math.round(Number(wallet.balance) * 100) : 0;
+    const payments = []; // [rental_id, cents, transaction_type]
+
+    const { rows: debts } = await db.query(
+      `SELECT rental_id, outstanding_amount FROM rentals
+       WHERE user_id = $1 AND rental_id <> $2 AND outstanding_amount > 0
+       ORDER BY end_time, rental_id
+       FOR UPDATE`,
+      [userId, rentalId],
+    );
+    let previousPaidCents = 0;
+    let previousOwedCents = 0;
+    for (const debt of debts) {
+      const owedCents = Math.round(Number(debt.outstanding_amount) * 100);
+      const payCents = Math.min(availableCents, owedCents);
+      if (payCents > 0) {
+        await db.query(
+          'UPDATE rentals SET outstanding_amount = outstanding_amount - $2 WHERE rental_id = $1',
+          [debt.rental_id, toMoney(payCents)],
+        );
+        payments.push([debt.rental_id, payCents, 'outstanding_payment']);
+        availableCents -= payCents;
+        previousPaidCents += payCents;
+      }
+      previousOwedCents += owedCents - payCents;
+    }
+
+    const chargedCents = Math.min(availableCents, costCents);
+    if (chargedCents > 0) payments.push([rentalId, chargedCents, 'ride_charge']);
+
+    if (payments.length) {
+      await db.query('UPDATE wallets SET balance = balance - $2 WHERE wallet_id = $1', [
+        wallet.wallet_id, toMoney(previousPaidCents + chargedCents),
+      ]);
+      for (const [forRental, cents, type] of payments) {
+        await db.query(
+          `INSERT INTO wallet_transactions (wallet_id, rental_id, amount, transaction_type)
+           VALUES ($1, $2, $3, $4)`,
+          [wallet.wallet_id, forRental, toMoney(cents), type],
+        );
+      }
     }
 
     const { rows: [ended] } = await db.query(
@@ -249,7 +284,13 @@ async function end(userId, rentalId, body) {
       [rental.bike_id, endStationId, station.lat, station.lng, now],
     );
 
-    return { ...ended, minutes, charged_from_wallet: chargedCents / 100 };
+    return {
+      ...ended,
+      minutes,
+      charged_from_wallet: chargedCents / 100,             // paid for this ride
+      previous_balance_paid: previousPaidCents / 100,      // paid towards earlier rides
+      still_owed_from_previous_rides: previousOwedCents / 100,
+    };
   });
 }
 

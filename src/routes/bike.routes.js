@@ -23,6 +23,7 @@ router.post(
   unlockAuth.authenticate,
   unlockAuth.authorize('rider'),
   unlockValidate.validateId(),
+  unlockValidate.requireBody('qr_payload'), // the text read from the bike's QR code
   rentalCtrl.unlock,
 ); // start a ride
 // ---- end of Unlock block ----

@@ -25,6 +25,13 @@ describe('rental routes (no DB)', () => {
     expect(res.status).toBe(400);
   });
 
+  test('unlock without qr_payload -> 400', async () => {
+    const res = await request(app).post('/api/bikes/1/unlock')
+      .set('Authorization', `Bearer ${token('rider')}`).send({});
+    expect(res.status).toBe(400);
+    expect(res.body.fields).toEqual(['qr_payload']);
+  });
+
   test('end without end_station_id -> 400', async () => {
     const res = await request(app).post('/api/rentals/1/end')
       .set('Authorization', `Bearer ${token('rider')}`).send({});
