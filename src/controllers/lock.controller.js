@@ -6,7 +6,7 @@ async function getLockStatus(req, res) {
 
 async function postLocation(req, res) {
   const { lat, lng } = req.body;
-  res.status(201).json(await lockService.recordLocation(Number(req.params.id), lat, lng));
+  res.status(200).json(await lockService.recordLocation(Number(req.params.id), lat, lng));
 }
 
 async function getLocation(req, res) {
