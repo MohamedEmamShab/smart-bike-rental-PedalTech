@@ -9,4 +9,8 @@ async function updateMe(req, res) {
   res.json(await userService.updateProfile(req.user.id, req.body || {}));
 }
 
-module.exports = { getMe, updateMe };
+async function getStats(req, res) {
+  res.json(await userService.getStats(req.user.id));
+}
+
+module.exports = { getMe, updateMe, getStats };
