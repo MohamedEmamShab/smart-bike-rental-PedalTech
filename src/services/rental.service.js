@@ -1,10 +1,10 @@
 const pool = require('../config/db');
 const HttpError = require('../utils/httpError');
+// Pure distance / CO2 / calories / cost functions (unit-tested in tests/sustainability.test.js).
+const {
+  pathDistanceKm, co2SavedG, caloriesBurned, rideMinutes, rideCost,
+} = require('../utils/sustainability');
 
-// Estimates used for the ride's environmental numbers (shown in /users/me/stats).
-const CO2_SAVED_G_PER_KM = 120; // about what an average car emits per km; a bike ride avoids it
-const KCAL_PER_KM = 30;          // rough average for casual cycling
-const EARTH_RADIUS_KM = 6371;
 const MAX_INT4 = 2147483647;     // largest value PostgreSQL's INT column accepts
 
 // Columns sent back for a rental. NUMERIC comes out of pg as a string, so ::float
@@ -16,54 +16,13 @@ const rentalColumns = (r) => `${r}.rental_id, ${r}.user_id, ${r}.bike_id, ${r}.s
   ${r}.calories_burned::float AS calories_burned, ${r}.status`;
 
 // ---------------------------------------------------------------------------
-// Pure helpers (no database), exported so they can be unit-tested.
+// Small helpers
 // ---------------------------------------------------------------------------
 
 // Accepts 5 or "5". Rejects 0, -1, 1.5, "abc", null and numbers too big for INT.
 function toPositiveInt(value) {
   const n = typeof value === 'string' && /^[1-9]\d{0,9}$/.test(value) ? Number(value) : value;
   return Number.isInteger(n) && n > 0 && n <= MAX_INT4 ? n : null;
-}
-
-// Great-circle distance between two { lat, lng } points (Haversine formula).
-function haversineKm(a, b) {
-  const rad = (deg) => (deg * Math.PI) / 180;
-  const dLat = rad(b.lat - a.lat);
-  const dLng = rad(b.lng - a.lng);
-  const h = Math.sin(dLat / 2) ** 2
-    + Math.cos(rad(a.lat)) * Math.cos(rad(b.lat)) * Math.sin(dLng / 2) ** 2;
-  return 2 * EARTH_RADIUS_KM * Math.asin(Math.sqrt(h));
-}
-
-// Length of a route through several points (start station, GPS pings, end station).
-function pathDistanceKm(points) {
-  let km = 0;
-  for (let i = 1; i < points.length; i += 1) km += haversineKm(points[i - 1], points[i]);
-  return km;
-}
-
-// Every started minute counts; even a very short ride is billed as 1 minute.
-function rideMinutes(startTime, endTime) {
-  return Math.max(1, Math.ceil((new Date(endTime) - new Date(startTime)) / 60000));
-}
-
-// Ride Cost Calculation (US-007). Minute m of the ride (1, 2, 3, ...) is billed at
-// the tier where from_minute <= m <= to_minute (to_minute NULL = no upper limit).
-// With the seed tiers: minutes 1-30 cost 1.00, 31-60 cost 1.50, 61+ cost 2.00.
-// Works in whole cents to avoid floating-point rounding errors with money.
-function priceCents(minutes, tiers) {
-  let cents = 0;
-  for (const tier of tiers) {
-    const first = Math.max(tier.from_minute, 1);
-    const last = Math.min(tier.to_minute ?? minutes, minutes);
-    if (last >= first) cents += (last - first + 1) * Math.round(Number(tier.price_per_minute) * 100);
-  }
-  return cents;
-}
-
-// Student Discount (US-009): percentage off, rounded to the nearest cent.
-function applyDiscountCents(cents, percentage) {
-  return Math.round((cents * (100 - Number(percentage))) / 100);
 }
 
 const toMoney = (cents) => (cents / 100).toFixed(2); // what we send to NUMERIC(10,2) columns
@@ -189,7 +148,7 @@ async function end(userId, rentalId, body) {
     const { rows: tiers } = await db.query(
       'SELECT from_minute, to_minute, price_per_minute FROM pricing_tiers ORDER BY from_minute',
     );
-    let costCents = priceCents(minutes, tiers);
+    let discountPct = 0;
     let discountId = null;
     const { rows: [user] } = await db.query(
       'SELECT is_university_member FROM users WHERE user_id = $1',
@@ -202,10 +161,11 @@ async function end(userId, rentalId, body) {
          ORDER BY percentage DESC LIMIT 1`,
       );
       if (discount) {
-        costCents = applyDiscountCents(costCents, discount.percentage);
+        discountPct = Number(discount.percentage);
         discountId = discount.discount_id;
       }
     }
+    const costCents = rideCost(minutes, tiers, discountPct); // whole cents
 
     // Payment (US-008 Outstanding Ride Balance). The wallet can't go below 0
     // (CHECK constraint), so it pays what it can, in this order:
@@ -272,7 +232,7 @@ async function end(userId, rentalId, body) {
       [
         rentalId, endStationId, now, discountId,
         toMoney(costCents), toMoney(costCents - chargedCents),
-        distanceKm, (distanceKm * CO2_SAVED_G_PER_KM).toFixed(2), (distanceKm * KCAL_PER_KM).toFixed(2),
+        distanceKm, co2SavedG(distanceKm), caloriesBurned(distanceKm),
       ],
     );
 
@@ -316,11 +276,5 @@ module.exports = {
   unlock,
   end,
   history,
-  // exported for unit tests
-  toPositiveInt,
-  haversineKm,
-  pathDistanceKm,
-  rideMinutes,
-  priceCents,
-  applyDiscountCents,
+  toPositiveInt, // exported for unit tests
 };
