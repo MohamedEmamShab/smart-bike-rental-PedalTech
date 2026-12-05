@@ -21,4 +21,21 @@ router.get('/:id/lock-status', deviceAuth, validateBikeId(), lockCtrl.getLockSta
 router.post('/:id/location', deviceAuth, validateBikeId(), requireLocationBody('lat', 'lng'), lockCtrl.postLocation);
 router.get('/:id/location', authenticateJwt, validateBikeId(), lockCtrl.getLocation);
 
+// ---- Unlock (Ayad, took over Ahmed's part) ----
+// This block requires what it needs under its own names, so it doesn't clash
+// with the imports Asser and Youssef add at the top of the file.
+const rentalCtrl = require('../controllers/rental.controller');
+const unlockAuth = require('../middleware/auth');
+const unlockValidate = require('../middleware/validate');
+
+router.post(
+  '/:id/unlock',
+  unlockAuth.authenticate,
+  unlockAuth.authorize('rider'),
+  unlockValidate.validateId(),
+  unlockValidate.requireBody('qr_payload'), // the text read from the bike's QR code
+  rentalCtrl.unlock,
+); // start a ride
+// ---- end of Unlock block ----
+
 module.exports = router;
