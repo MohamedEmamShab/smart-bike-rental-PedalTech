@@ -11,6 +11,36 @@ const router = require('express').Router();
 //   GET   /:id/location    JWT     app reads lat, lng                      (Youssef)
 // Each owner adds their routes in their own commented block below.
 
+// ---- Asser: bikes ----
+const bikeCtrl = require('../controllers/bike.controller');
+const bikeAuth = require('../middleware/auth');
+const bikeValidate = require('../middleware/validate');
+
+router.get(
+  '/',
+  bikeAuth.authenticate,
+  bikeCtrl.list,
+);
+
+router.post(
+  '/',
+  bikeAuth.authenticate,
+  bikeAuth.authorize('admin'),
+  bikeValidate.allowOnly('station_id', 'lock_device_id'),
+  bikeCtrl.create,
+);
+
+router.patch(
+  '/:id/status',
+  bikeAuth.authenticate,
+  bikeAuth.authorize('admin'),
+  bikeValidate.validateId(),
+  bikeValidate.allowOnly('status'),
+  bikeValidate.requireBody('status'),
+  bikeCtrl.setStatus,
+);
+// ---- end of Asser: bikes ----
+
 // ---- Youssef: lock-status, location ----
 const lockCtrl = require('../controllers/lock.controller');
 const { deviceAuth } = require('../middleware/deviceAuth');
