@@ -39,3 +39,40 @@ describe('request hardening', () => {
     expect(res.body.error).toBe('Request body is too large (max 100 kb)');
   });
 });
+
+describe('string lengths count characters like PostgreSQL', () => {
+  const { isNonEmptyString } = require('../src/middleware/validate');
+
+  test('an emoji counts as one character', () => {
+    expect('😀'.length).toBe(2); // why plain .length is wrong
+    expect(isNonEmptyString('😀'.repeat(100), 100)).toBe(true);
+    expect(isNonEmptyString('😀'.repeat(101), 100)).toBe(false);
+  });
+
+  test('blank and non-strings are still rejected', () => {
+    expect(isNonEmptyString('   ', 10)).toBe(false);
+    expect(isNonEmptyString(5, 10)).toBe(false);
+    expect(isNonEmptyString('  ok  ', 2)).toBe(true); // trimmed before counting
+  });
+});
+
+describe('unique-constraint conflicts name what is taken', () => {
+  const express = require('express');
+  const { errorHandler } = require('../src/middleware/errorHandler');
+  const pgUnique = (constraint) => Object.assign(new Error('duplicate key'), { code: '23505', constraint });
+  const mini = express();
+  mini.get('/station', () => { throw pgUnique('stations_name_key'); });
+  mini.get('/lock', () => { throw pgUnique('bikes_lock_device_id_key'); });
+  mini.get('/other', () => { throw pgUnique('some_other_key'); });
+  mini.use(errorHandler);
+
+  test.each([
+    ['/station', 'A station with this name already exists'],
+    ['/lock', 'This lock_device_id is already used by another bike'],
+    ['/other', 'Resource already exists'],
+  ])('%s -> 409 %s', async (path, message) => {
+    const res = await request(mini).get(path);
+    expect(res.status).toBe(409);
+    expect(res.body).toEqual({ error: message });
+  });
+});
