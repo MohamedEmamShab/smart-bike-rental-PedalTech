@@ -50,7 +50,9 @@ async function getStats(userId) {
             COALESCE(SUM(distance_km), 0)::float AS total_km,
             COALESCE(SUM(co2_saved_g), 0)::float AS total_co2_saved_g,
             COALESCE(SUM(calories_burned), 0)::float AS total_calories,
-            COALESCE(ROUND(SUM(EXTRACT(EPOCH FROM (end_time - start_time))) / 60), 0)::int AS total_minutes
+            -- Same rule as billing (rideMinutes in utils/sustainability.js): every started
+            -- minute counts and each ride is at least 1 minute, so stats match the receipts.
+            COALESCE(SUM(GREATEST(1, CEIL(EXTRACT(EPOCH FROM (end_time - start_time)) / 60))), 0)::int AS total_minutes
      FROM rentals
      WHERE user_id = $1 AND status = 'completed'`,
     [userId],
