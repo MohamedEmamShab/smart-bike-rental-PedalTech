@@ -12,6 +12,13 @@ const PG_ERRORS = {
   '22003': [400, 'Number out of range'],               // numeric_value_out_of_range
 };
 
+// Clearer 409 messages for unique constraints a client can hit, by constraint name,
+// so "already exists" says what is taken. (users_email_key is handled in auth.service.)
+const UNIQUE_MESSAGES = {
+  stations_name_key: 'A station with this name already exists',
+  bikes_lock_device_id_key: 'This lock_device_id is already used by another bike',
+};
+
 // Clearer messages for the errors express.json() raises.
 const BODY_ERRORS = {
   'entity.parse.failed': 'Malformed JSON body',
@@ -30,6 +37,9 @@ function errorHandler(err, req, res, next) {
     return res.status(err.status).json(body);
   }
 
+  if (err.code === '23505' && UNIQUE_MESSAGES[err.constraint]) {
+    return res.status(409).json({ error: UNIQUE_MESSAGES[err.constraint] });
+  }
   if (err.code && PG_ERRORS[err.code]) {
     const [status, message] = PG_ERRORS[err.code];
     return res.status(status).json({ error: message });

@@ -35,7 +35,13 @@ const isEmail = (v) => typeof v === 'string' && v.length <= 255 && /^[^\s@]+@[^\
 const isIsoDate = (v) => typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v)
   && !Number.isNaN(Date.parse(`${v}T00:00:00Z`))
   && new Date(`${v}T00:00:00Z`).toISOString().startsWith(v); // rejects 2005-02-31
-const isNonEmptyString = (v, max) => typeof v === 'string' && v.trim().length > 0 && v.trim().length <= max;
+// Length in characters as PostgreSQL's VARCHAR(n) counts them: [...s] splits by code
+// point, so an emoji counts as 1 (s.length would count it as 2 and reject valid input).
+const isNonEmptyString = (v, max) => {
+  if (typeof v !== 'string') return false;
+  const chars = [...v.trim()].length;
+  return chars > 0 && chars <= max;
+};
 
 // ---- Owners add their own validators below, each in their own block ----
 
