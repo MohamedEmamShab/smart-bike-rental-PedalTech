@@ -53,6 +53,7 @@ Node.js + Express REST API on top of the database above, secured with JWT, teste
 4. Copy `.env.example` to `.env` and fill in `DATABASE_URL` (the same values pgAdmin uses), `JWT_SECRET` and `DEVICE_KEY`. `.env` is never committed.
 5. Start the API: `npm run dev` (auto-reload) or `npm start`. It prints `API on :3000` once the database is reachable.
 6. Run the automated tests: `npm test`
+7. Optional, to simulate a bike's lock/GPS device: with the API running, open a second terminal and run `npm run device -- <bikeId>` (for example `npm run device -- 3`). Every 3 s it asks `GET /api/bikes/:id/lock-status` and prints whether the relay is open or shut; every 5 s it sends a position to `POST /api/bikes/:id/location`. It reads `DEVICE_KEY` from `.env`. Stop it with Ctrl+C.
 
 The seeded users have placeholder password hashes and cannot log in. Register through `POST /api/auth/register`, then promote an admin in pgAdmin with `UPDATE users SET role = 'admin' WHERE email = '...';` and log in again.
 
@@ -70,7 +71,12 @@ tests/            Jest unit tests + Supertest integration tests
 Middleware order in `app.js`: helmet → cors → morgan → JSON body (100 kb) → routes → 404 → error handler. Login and register are rate-limited (20 attempts / 15 min per IP).
 
 ### Postman
-Collection link: _to be added_ · exported collection: `postman/`
+Collection link: _to be added_ · exported collections in `postman/` (import them in Postman with File → Import):
+
+| File | Covers |
+|---|---|
+| `rentals.postman_collection.json` | Unlock, end ride, ride history (registers its own test riders in the Setup folder) |
+| `lock-location.postman_collection.json` | Lock status, bike location, ride stats |
 
 ### User story IDs
 The Milestone 1 backlog lists the stories by name only. We number them in the M1 order: US-001 to US-022 are the Version 1 priority objectives and US-023 to US-035 are the later objectives. Branch names use these IDs (e.g. `feature/US-003-unlock-rentals`).

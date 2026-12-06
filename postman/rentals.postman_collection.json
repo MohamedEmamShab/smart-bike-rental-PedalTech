@@ -1,0 +1,1038 @@
+{
+  "info": {
+    "name": "PedalTech M3 - Rentals (Ayad)",
+    "description": "Rentals folder for the PedalTech Milestone 3 collection (unlock, end ride, history). Import, then move the Rentals folder into the team collection. Run it top to bottom: each request uses variables set by the ones before it.\n\nBefore running: bikeId must be available and docked at an active station (seed data: bike 2, QR-0002 at station 1). The ride ends at endStationId (2), where the bike stays available, so the folder can be run again.\n\nRegister/login are rate-limited (20 per 15 min per IP). For repeated runs, start the API with NODE_ENV=test.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Rentals",
+      "item": [
+        {
+          "name": "Setup",
+          "item": [
+            {
+              "name": "Setup: register rental rider",
+              "event": [
+                {
+                  "listen": "prerequest",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "  pm.collectionVariables.set('rentalEmail', `rental_${Date.now()}@giu-uni.de`);"
+                    ]
+                  }
+                },
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "  pm.test('Status is 201', () => pm.response.to.have.status(201));"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/auth/register",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "auth",
+                    "register"
+                  ]
+                },
+                "description": "Fresh GIU rider every run, so the folder can be repeated.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"email\": \"{{rentalEmail}}\",\n  \"password\": \"{{riderPassword}}\",\n  \"full_name\": \"Postman Rental Rider\",\n  \"date_of_birth\": \"2004-05-01\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "name": "Setup: login rental rider",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "  pm.test('Status is 200', () => pm.response.to.have.status(200));",
+                      "  pm.collectionVariables.set('rentalToken', pm.response.json().token);"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/auth/login",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "auth",
+                    "login"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"email\": \"{{rentalEmail}}\",\n  \"password\": \"{{riderPassword}}\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "name": "Setup: register second rider",
+              "event": [
+                {
+                  "listen": "prerequest",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "  pm.collectionVariables.set('otherEmail', `other_${Date.now()}@giu-uni.de`);"
+                    ]
+                  }
+                },
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "  pm.test('Status is 201', () => pm.response.to.have.status(201));"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/auth/register",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "auth",
+                    "register"
+                  ]
+                },
+                "description": "A second rider, used to check that nobody else can take or end your ride.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"email\": \"{{otherEmail}}\",\n  \"password\": \"{{riderPassword}}\",\n  \"full_name\": \"Postman Other Rider\",\n  \"date_of_birth\": \"2004-05-01\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "name": "Setup: login second rider",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "  pm.test('Status is 200', () => pm.response.to.have.status(200));",
+                      "  pm.collectionVariables.set('otherToken', pm.response.json().token);"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/auth/login",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "auth",
+                    "login"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"email\": \"{{otherEmail}}\",\n  \"password\": \"{{riderPassword}}\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "name": "Unlock",
+          "item": [
+            {
+              "name": "Unlock without token -> 401",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "  pm.test('Status is 401', () => pm.response.to.have.status(401));"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/bikes/{{bikeId}}/unlock",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "bikes",
+                    "{{bikeId}}",
+                    "unlock"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"qr_payload\": \"{{qrPayload}}\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "name": "Unlock as admin -> 403",
+              "event": [
+                {
+                  "listen": "prerequest",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "  if (!pm.collectionVariables.get('adminToken')) {",
+                      "    console.log('adminToken not set: skipping');",
+                      "    pm.execution.skipRequest();",
+                      "  }"
+                    ]
+                  }
+                },
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "  pm.test('Status is 403', () => pm.response.to.have.status(403));"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{adminToken}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/bikes/{{bikeId}}/unlock",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "bikes",
+                    "{{bikeId}}",
+                    "unlock"
+                  ]
+                },
+                "description": "Only riders can rent. Skipped while adminToken is empty (run Auth > Login admin first).",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"qr_payload\": \"{{qrPayload}}\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "name": "Unlock without qr_payload -> 400",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "  pm.test('Status is 400', () => pm.response.to.have.status(400));",
+                      "  pm.test('Names the missing field', () => pm.expect(pm.response.json().fields).to.eql(['qr_payload']));"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{rentalToken}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/bikes/{{bikeId}}/unlock",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "bikes",
+                    "{{bikeId}}",
+                    "unlock"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "name": "Unlock with wrong QR -> 400",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "  pm.test('Status is 400', () => pm.response.to.have.status(400));",
+                      "  pm.test('Says the QR is invalid', () => pm.expect(pm.response.json().error).to.eql('Invalid or expired QR code'));"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{rentalToken}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/bikes/{{bikeId}}/unlock",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "bikes",
+                    "{{bikeId}}",
+                    "unlock"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"qr_payload\": \"QR-FAKE\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "name": "Unlock unknown bike -> 404",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "  pm.test('Status is 404', () => pm.response.to.have.status(404));"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{rentalToken}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/bikes/999999/unlock",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "bikes",
+                    "999999",
+                    "unlock"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"qr_payload\": \"{{qrPayload}}\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "name": "Unlock bike",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "  pm.test('Status is 201', () => pm.response.to.have.status(201));",
+                      "  const body = pm.response.json();",
+                      "  pm.test('Rental is active', () => pm.expect(body.rental.status).to.eql('active'));",
+                      "  pm.test('Tells the lock to open', () => pm.expect(body.lock.command).to.eql('UNLOCK'));",
+                      "  pm.collectionVariables.set('rentalId', body.rental.rental_id);"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{rentalToken}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/bikes/{{bikeId}}/unlock",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "bikes",
+                    "{{bikeId}}",
+                    "unlock"
+                  ]
+                },
+                "description": "Needs bikeId to be available and docked at an active station (seed: bike 2, QR-0002).",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"qr_payload\": \"{{qrPayload}}\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "name": "Same bike, second rider -> 409",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "  pm.test('Status is 409', () => pm.response.to.have.status(409));"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{otherToken}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/bikes/{{bikeId}}/unlock",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "bikes",
+                    "{{bikeId}}",
+                    "unlock"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"qr_payload\": \"{{qrPayload}}\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "name": "Second bike while riding -> 409",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "  pm.test('Status is 409', () => pm.response.to.have.status(409));",
+                      "  pm.test('One active ride per rider', () => pm.expect(pm.response.json().error).to.eql('You already have an active ride'));"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{rentalToken}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/bikes/{{bike2Id}}/unlock",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "bikes",
+                    "{{bike2Id}}",
+                    "unlock"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"qr_payload\": \"{{qr2Payload}}\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "name": "End ride",
+          "item": [
+            {
+              "name": "End without end_station_id -> 400",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "  pm.test('Status is 400', () => pm.response.to.have.status(400));"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{rentalToken}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/rentals/{{rentalId}}/end",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "rentals",
+                    "{{rentalId}}",
+                    "end"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "name": "End someone else's ride -> 403",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "  pm.test('Status is 403', () => pm.response.to.have.status(403));"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{otherToken}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/rentals/{{rentalId}}/end",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "rentals",
+                    "{{rentalId}}",
+                    "end"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"end_station_id\": \"{{endStationId}}\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "name": "End at station in maintenance -> 409",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "  pm.test('Status is 409', () => pm.response.to.have.status(409));"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{rentalToken}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/rentals/{{rentalId}}/end",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "rentals",
+                    "{{rentalId}}",
+                    "end"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"end_station_id\": \"{{maintenanceStationId}}\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "name": "End at unknown station -> 404",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "  pm.test('Status is 404', () => pm.response.to.have.status(404));"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{rentalToken}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/rentals/{{rentalId}}/end",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "rentals",
+                    "{{rentalId}}",
+                    "end"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"end_station_id\": 999999\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "name": "End ride",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "  pm.test('Status is 200', () => pm.response.to.have.status(200));",
+                      "  const r = pm.response.json();",
+                      "  pm.test('Ride is completed at the end station', () => {",
+                      "    pm.expect(r.status).to.eql('completed');",
+                      "    pm.expect(r.end_station_id).to.eql(Number(pm.collectionVariables.get('endStationId')));",
+                      "  });",
+                      "  pm.test('Cost is a number, 20% GIU discount applied', () => {",
+                      "    pm.expect(r.total_cost).to.be.a('number');",
+                      "    pm.expect(r.discount_id).to.not.eql(null);",
+                      "  });",
+                      "  pm.test('New rider with empty wallet: whole cost outstanding', () => pm.expect(r.outstanding_amount).to.eql(r.total_cost));",
+                      "  pm.test('CO2 = 120 g/km and calories = 30 kcal/km', () => {",
+                      "    pm.expect(r.co2_saved_g).to.be.closeTo(r.distance_km * 120, 0.01);",
+                      "    pm.expect(r.calories_burned).to.be.closeTo(r.distance_km * 30, 0.01);",
+                      "  });"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{rentalToken}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/rentals/{{rentalId}}/end",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "rentals",
+                    "{{rentalId}}",
+                    "end"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"end_station_id\": \"{{endStationId}}\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              }
+            },
+            {
+              "name": "End the same ride again -> 409",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "  pm.test('Status is 409', () => pm.response.to.have.status(409));"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{rentalToken}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/rentals/{{rentalId}}/end",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "rentals",
+                    "{{rentalId}}",
+                    "end"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"end_station_id\": \"{{endStationId}}\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              }
+            }
+          ]
+        },
+        {
+          "name": "History",
+          "item": [
+            {
+              "name": "History without token -> 401",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "  pm.test('Status is 401', () => pm.response.to.have.status(401));"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/rentals/history",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "rentals",
+                    "history"
+                  ]
+                }
+              }
+            },
+            {
+              "name": "Ride history",
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "  pm.test('Status is 200', () => pm.response.to.have.status(200));",
+                      "  const rides = pm.response.json();",
+                      "  pm.test('Newest ride is the one just ended', () => pm.expect(rides[0].rental_id).to.eql(Number(pm.collectionVariables.get('rentalId'))));",
+                      "  pm.test('Has start and end station names', () => {",
+                      "    pm.expect(rides[0].start_station_name).to.be.a('string');",
+                      "    pm.expect(rides[0].end_station_name).to.be.a('string');",
+                      "  });"
+                    ]
+                  }
+                }
+              ],
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{rentalToken}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/rentals/history",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "rentals",
+                    "history"
+                  ]
+                }
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000/api"
+    },
+    {
+      "key": "riderPassword",
+      "value": "secret123"
+    },
+    {
+      "key": "rentalEmail",
+      "value": ""
+    },
+    {
+      "key": "rentalToken",
+      "value": ""
+    },
+    {
+      "key": "otherEmail",
+      "value": ""
+    },
+    {
+      "key": "otherToken",
+      "value": ""
+    },
+    {
+      "key": "adminToken",
+      "value": ""
+    },
+    {
+      "key": "bikeId",
+      "value": "2"
+    },
+    {
+      "key": "qrPayload",
+      "value": "QR-0002"
+    },
+    {
+      "key": "bike2Id",
+      "value": "3"
+    },
+    {
+      "key": "qr2Payload",
+      "value": "QR-0003"
+    },
+    {
+      "key": "endStationId",
+      "value": "2"
+    },
+    {
+      "key": "maintenanceStationId",
+      "value": "3"
+    },
+    {
+      "key": "rentalId",
+      "value": ""
+    }
+  ]
+}
