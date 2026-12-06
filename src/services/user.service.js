@@ -60,4 +60,17 @@ async function getStats(userId) {
   return rows[0];
 }
 
-module.exports = { getById, updateProfile, getStats };
+// Used by authenticate() on every request: a token stays valid only while its user
+// still exists, is active and has the role written in the token. So a deactivated or
+// deleted account, or an admin who was demoted, is locked out at once instead of
+// keeping access until the token expires. Primary-key lookup, so it is cheap.
+async function isActiveWithRole(userId, role) {
+  const { rowCount } = await pool.query(
+    `SELECT 1 FROM users
+     WHERE user_id = $1 AND role = $2 AND is_active AND deleted_at IS NULL`,
+    [userId, role],
+  );
+  return rowCount === 1;
+}
+
+module.exports = { getById, updateProfile, getStats, isActiveWithRole };
