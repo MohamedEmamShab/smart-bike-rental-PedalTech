@@ -27,7 +27,8 @@ async function recordLocation(bikeId, lat, lng) {
     await client.query('BEGIN');
     const { rows } = await client.query(
       `INSERT INTO bike_locations (bike_id, latitude, longitude)
-       VALUES ($1, $2, $3) RETURNING recorded_at`,
+       VALUES ($1, $2, $3)
+       RETURNING latitude::float AS lat, longitude::float AS lng, recorded_at`,
       [bikeId, lat, lng],
     );
     await client.query(
@@ -35,7 +36,8 @@ async function recordLocation(bikeId, lat, lng) {
       [bikeId, lat, lng],
     );
     await client.query('COMMIT');
-    return { bike_id: bikeId, lat, lng, recorded_at: rows[0].recorded_at };
+    // Send back what was stored (NUMERIC(9,6) rounds to 6 decimals), not the raw input.
+    return { bike_id: bikeId, ...rows[0] };
   } catch (err) {
     await client.query('ROLLBACK');
     throw err;

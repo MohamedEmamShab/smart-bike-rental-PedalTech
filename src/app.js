@@ -14,6 +14,10 @@ if (process.env.NODE_ENV !== 'test') {
   app.use(morgan('dev'));                   // 3 request log: GET /api/bikes 200 4.1 ms
 }
 app.use(express.json({ limit: '100kb' }));  // 4 body parsing, needed before req.body
+// Every endpoint expects a JSON object; express.json() also accepts arrays, so reject them here.
+app.use((req, res, next) => (Array.isArray(req.body)
+  ? res.status(400).json({ error: 'JSON body must be an object' })
+  : next()));
 app.use('/api', routes);                    // 5 all routers (rate limiter lives on /auth)
 app.use(notFound);                          // 6 unknown route -> 404 JSON
 app.use(errorHandler);                      // 7 must be registered LAST

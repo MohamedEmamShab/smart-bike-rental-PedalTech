@@ -12,6 +12,12 @@ const PG_ERRORS = {
   '22003': [400, 'Number out of range'],               // numeric_value_out_of_range
 };
 
+// Clearer messages for the errors express.json() raises.
+const BODY_ERRORS = {
+  'entity.parse.failed': 'Malformed JSON body',
+  'entity.too.large': 'Request body is too large (max 100 kb)',
+};
+
 function notFound(req, res) {
   res.status(404).json({ error: `Route not found: ${req.method} ${req.originalUrl}` });
 }
@@ -33,7 +39,7 @@ function errorHandler(err, req, res, next) {
   // (e.g. malformed JSON -> 400, body larger than 100kb -> 413).
   const status = err.status || err.statusCode;
   if (status >= 400 && status < 500) {
-    const message = err.type === 'entity.parse.failed' ? 'Malformed JSON body' : err.message;
+    const message = BODY_ERRORS[err.type] || err.message;
     return res.status(status).json({ error: message });
   }
 
