@@ -4,9 +4,9 @@ const router = require('express').Router();
 // Owners fill in their own *.routes.js file.
 router.use('/auth', require('./auth.routes'));        // Ayad
 router.use('/users', require('./user.routes'));       // Ayad (/me), Youssef (/me/stats)
-router.use('/stations', require('./station.routes')); // Asser
-router.use('/bikes', require('./bike.routes'));       // Asser, Ahmed (unlock), Youssef (lock-status, location)
-router.use('/rentals', require('./rental.routes'));   // Ahmed
+router.use('/stations', require('./station.routes')); // Kenawy
+router.use('/bikes', require('./bike.routes'));       // Asser, Ayad (unlock), Youssef (lock-status, location)
+router.use('/rentals', require('./rental.routes'));   // Ayad
 router.use('/reports', require('./report.routes'));   // Ewan
 router.use('/admin', require('./admin.routes'));      // Ewan
 

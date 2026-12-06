@@ -2,10 +2,13 @@
 // Business rules (bike available, QR matches, station not full) stay in services.
 // Never trust the client: everything here is checked again by DB constraints.
 
-// :id-style route params must be positive integers, otherwise PostgreSQL would
-// fail with 22P02 ("invalid input syntax for type integer").
+// Largest value a PostgreSQL INT column holds.
+const MAX_INT4 = 2147483647;
+
+// :id-style route params must be positive integers that fit in an INT column,
+// otherwise PostgreSQL would fail with 22P02 (not a number) or 22003 (too big).
 const validateId = (param = 'id') => (req, res, next) =>
-  /^[1-9]\d{0,9}$/.test(req.params[param])
+  /^[1-9]\d{0,9}$/.test(req.params[param]) && Number(req.params[param]) <= MAX_INT4
     ? next()
     : res.status(400).json({ error: `Invalid ${param}` });
 
