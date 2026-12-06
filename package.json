@@ -24,6 +24,11 @@
     "url": "https://github.com/MohamedEmamShab/smart-bike-rental-PedalTech/issues"
   },
   "homepage": "https://github.com/MohamedEmamShab/smart-bike-rental-PedalTech#readme",
+  "jest": {
+    "setupFilesAfterEnv": [
+      "<rootDir>/tests/helpers/active-user.mock.js"
+    ]
+  },
   "dependencies": {
     "bcrypt": "^6.0.0",
     "cors": "^2.8.6",
