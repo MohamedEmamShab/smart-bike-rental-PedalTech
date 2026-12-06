@@ -53,9 +53,9 @@ Node.js + Express REST API on top of the database above, secured with JWT, teste
 4. Copy `.env.example` to `.env` and fill in `DATABASE_URL` (the same values pgAdmin uses), `JWT_SECRET` and `DEVICE_KEY`. `.env` is never committed.
 5. Start the API: `npm run dev` (auto-reload) or `npm start`. It prints `API on :3000` once the database is reachable.
 6. Run the automated tests: `npm test`
-7. Optional, to simulate a bike's lock/GPS device: with the API running, open a second terminal and run `npm run device -- <bikeId>` (for example `npm run device -- 3`). Every 3 s it asks `GET /api/bikes/:id/lock-status` and prints whether the relay is open or shut; every 5 s it sends a position to `POST /api/bikes/:id/location`. It reads `DEVICE_KEY` from `.env`. Stop it with Ctrl+C.
+7. Optional, to simulate a bike's lock/GPS device: with the API running, open a second terminal and run `npm run device -- <bikeId>` (for example `npm run device -- 3`). Every 3 s it asks `GET /api/bikes/:id/lock-status` and prints whether the relay is open or shut; while the lock is open (during a ride) it sends a position to `POST /api/bikes/:id/location` every 5 s, and a docked, locked bike sends nothing. It reads `DEVICE_KEY` from `.env`. Stop it with Ctrl+C.
 
-The seeded users have placeholder password hashes and cannot log in. Register through `POST /api/auth/register`, then promote an admin in pgAdmin with `UPDATE users SET role = 'admin' WHERE email = '...';` and log in again.
+The seeded users have placeholder password hashes and cannot log in. Register through `POST /api/auth/register`, then promote an admin in pgAdmin with `UPDATE users SET role = 'admin' WHERE email = '...';` and log in again (the old token stops working once the role changes).
 
 ### Architecture
 ```
@@ -71,7 +71,7 @@ scripts/          simulate-device.js (bike lock / GPS simulator, see step 7)
 postman/          exported Postman collections (v2.1)
 docs/copilot/     one GitHub Copilot screenshot per member
 ```
-Middleware order in `app.js`: helmet → cors → morgan → JSON body (100 kb) → routes → 404 → error handler. Login and register are rate-limited (20 attempts / 15 min per IP).
+Middleware order in `app.js`: helmet → cors → morgan → JSON body (100 kb) → routes → 404 → error handler. Login and register are rate-limited (20 failed attempts / 15 min per IP; successful ones don't count). On every protected request `authenticate` checks the JWT and then that its user still exists, is active and still has the role in the token, so a deactivated, deleted or demoted account loses access at once instead of when the token expires.
 
 ### Postman
 Postman workspace (public, no sign-in needed): [Ewan Mohamed's Workspace](https://www.postman.com/ewan-essam2020-7444233/workspace/ewan-mohamed-s-workspace) · the same collections are exported in `postman/` (import them in Postman with File → Import):
@@ -89,7 +89,7 @@ Running them in the Collection Runner:
 2. Get the tokens: register a user with `POST /api/auth/register` and log in with `POST /api/auth/login`; the `token` in the reply is the `riderToken`. For `adminToken`, register a second user, promote it (`UPDATE users SET role = 'admin' WHERE email = '...';`) and log in again.
 3. Set the variables in the table above (collection → Variables), then Run. Every other variable has a working default for the seeded database.
 
-All five collections pass on a freshly seeded database, in any order, and can be run again. The bikes request "Create at full station -> 409" is skipped because the seed has no full station; set `fullStationId` to a full station's id to include it. Login and register allow 20 attempts per 15 minutes per IP, and one run of all five collections uses 11 (7 in auth-users-admin, 4 in rentals), so restart the API before running everything a second time within 15 minutes.
+All five collections pass on a freshly seeded database, in any order, and can be run again. The bikes request "Create at full station -> 409" is skipped because the seed has no full station; set `fullStationId` to a full station's id to include it. Login and register allow 20 failed attempts per 15 minutes per IP. The negative tests in one run of all five collections make 5 failed attempts, so three full runs in a row fit; restarting the API resets the count.
 
 ### User story IDs
 The Milestone 1 backlog lists the stories by name only. We number them in the M1 order: US-001 to US-022 are the Version 1 priority objectives and US-023 to US-035 are the later objectives. Branch names use these IDs (e.g. `feature/US-003-unlock-rentals`).

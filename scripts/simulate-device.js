@@ -1,7 +1,8 @@
 // Simulates the bike's lock/GPS device.
 // Usage: npm run device -- <bikeId>     (example: npm run device -- 3)
 // Every 3 s it asks GET /api/bikes/:id/lock-status what the relay should do,
-// and every 5 s it POSTs a moving position near GIU (approximate coordinates).
+// and while the lock is open (a ride is going on) it POSTs a moving position near
+// GIU every 5 s. A docked, locked bike sends nothing, so it stays at its station.
 const fs = require('fs');
 const path = require('path');
 
@@ -44,6 +45,7 @@ const headers = { 'x-device-key': deviceKey };
 const CENTER_LAT = 30.0142;
 const CENTER_LNG = 31.7418;
 let step = 0;
+let relayOpen = false; // last answer from lock-status: true while the bike is being ridden
 
 async function pollLock() {
   try {
@@ -52,8 +54,10 @@ async function pollLock() {
     if (!res.ok) {
       console.log(`[lock] ${res.status} ${body.error || ''}`);
     } else if (body.command === 'unlock') {
+      relayOpen = true;
       console.log('relay OPEN');
     } else if (body.command === 'lock') {
+      relayOpen = false;
       console.log('relay SHUT');
     } else {
       console.log(`[lock] unexpected response: ${JSON.stringify(body)}`);
@@ -64,6 +68,7 @@ async function pollLock() {
 }
 
 async function sendLocation() {
+  if (!relayOpen) return; // docked and locked: no ride to track
   step += 1;
   // A slow circle around the centre, rounded to 6 decimals (the DB column size).
   const lat = Number((CENTER_LAT + 0.002 * Math.sin(step / 10)).toFixed(6));
@@ -84,7 +89,6 @@ async function sendLocation() {
 }
 
 console.log(`Simulating bike ${bikeId} against ${base} (Ctrl+C to stop)`);
-pollLock();
-sendLocation();
+pollLock().then(sendLocation); // ask the lock first, so the first position is sent only if it is open
 setInterval(pollLock, 3000);
 setInterval(sendLocation, 5000);
