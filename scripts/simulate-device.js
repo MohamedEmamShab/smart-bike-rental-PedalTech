@@ -36,9 +36,13 @@ if (!deviceKey) {
 const base = process.env.API_URL || `http://localhost:${process.env.PORT || 3000}`;
 const headers = { 'x-device-key': deviceKey };
 
-// Centre of the simulated ride (approximate GIU position; change if needed).
-const CENTER_LAT = 30.0185;
-const CENTER_LNG = 31.7435;
+// Centre of the simulated ride: between the seeded GIU Main Gate (30.0144, 31.7415)
+// and GIU Library (30.0139, 31.7421) stations. The ride's distance is measured
+// start station -> pings -> end station, so a centre far from the stations would
+// add a fake jump to the km, CO2 and calories. The circle (about 200 m radius,
+// about 20 m every 5 s, roughly cycling speed) stays around the campus stations.
+const CENTER_LAT = 30.0142;
+const CENTER_LNG = 31.7418;
 let step = 0;
 
 async function pollLock() {
