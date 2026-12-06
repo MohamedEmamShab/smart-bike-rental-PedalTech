@@ -3,6 +3,9 @@
   "version": "1.0.0",
   "description": "PedalTech smart bike rental API (CSEN303 Milestone 3)",
   "main": "src/server.js",
+  "engines": {
+    "node": ">=20"
+  },
   "directories": {
     "doc": "docs"
   },
