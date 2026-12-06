@@ -1,8 +1,19 @@
 const router = require('express').Router();
+const ctrl = require('../controllers/station.controller');
+const { authenticate, authorize } = require('../middleware/auth');
+const { requireBody } = require('../middleware/validate');
 
-// Owner: Asser. Mounted at /api/stations by routes/index.js.
-// Endpoints to add (see the work plan, section 4):
-//   GET  /       JWT    stations + available bikes
-//   POST /       admin  add a station
+// Owner: Ahmed
+// GET /api/stations - list stations with available bikes
+router.get('/', authenticate, ctrl.list);
+
+// POST /api/stations - create a station (admin only)
+router.post(
+  '/',
+  authenticate,
+  authorize('admin'),
+  requireBody('name', 'latitude', 'longitude', 'capacity'),
+  ctrl.create
+);
 
 module.exports = router;
