@@ -1,5 +1,6 @@
 const pool = require('../config/db');
 const HttpError = require('../utils/httpError');
+const { isNonEmptyString } = require('../middleware/validate');
 const crypto = require('crypto');
 const QRCode = require('qrcode');
 
@@ -74,10 +75,7 @@ async function createBike(body) {
     throw new HttpError(400, 'station_id must be a positive whole number');
   }
 
-  if (body.lock_device_id !== undefined
-      && (typeof body.lock_device_id !== 'string'
-          || body.lock_device_id.trim().length === 0
-          || body.lock_device_id.length > 50)) {
+  if (body.lock_device_id !== undefined && !isNonEmptyString(body.lock_device_id, 50)) {
     throw new HttpError(400, 'lock_device_id must be a non-empty string of at most 50 characters');
   }
 
