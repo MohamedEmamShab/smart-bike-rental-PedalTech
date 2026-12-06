@@ -77,6 +77,7 @@ Collection link: _to be added_ · exported collections in `postman/` (import the
 |---|---|
 | `rentals.postman_collection.json` | Unlock, end ride, ride history (registers its own test riders in the Setup folder) |
 | `lock-location.postman_collection.json` | Lock status, bike location, ride stats |
+| `auth-users-admin.postman_collection.json` | Register, login, profile, ride stats, damage reports, admin dashboard (registers its own rider; set `adminToken` for the admin requests, which are skipped while it is empty) |
 | `bikes.postman_collection.json` | List/filter bikes, create bikes, and update bike status |
 | `stations.postman_collection.json` | List stations with their bike counts, add a station (each run adds one station with a unique name) |
 
