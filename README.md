@@ -67,19 +67,29 @@ src/
 |-- services/     business rules + SQL (no req/res)
 `-- utils/        httpError.js  sustainability.js
 tests/            Jest unit tests + Supertest integration tests
+scripts/          simulate-device.js (bike lock / GPS simulator, see step 7)
+postman/          exported Postman collections (v2.1)
+docs/copilot/     one GitHub Copilot screenshot per member
 ```
 Middleware order in `app.js`: helmet → cors → morgan → JSON body (100 kb) → routes → 404 → error handler. Login and register are rate-limited (20 attempts / 15 min per IP).
 
 ### Postman
-Collection link: _to be added_ · exported collections in `postman/` (import them in Postman with File → Import):
+Postman workspace (public, no sign-in needed): [Ewan Mohamed's Workspace](https://www.postman.com/ewan-essam2020-7444233/workspace/ewan-mohamed-s-workspace) · the same collections are exported in `postman/` (import them in Postman with File → Import):
 
-| File | Covers |
-|---|---|
-| `rentals.postman_collection.json` | Unlock, end ride, ride history (registers its own test riders in the Setup folder) |
-| `lock-location.postman_collection.json` | Lock status, bike location, ride stats |
-| `auth-users-admin.postman_collection.json` | Register, login, profile, ride stats, damage reports, admin dashboard (registers its own rider; set `adminToken` for the admin requests, which are skipped while it is empty) |
-| `bikes.postman_collection.json` | List/filter bikes, create bikes, and update bike status |
-| `stations.postman_collection.json` | List stations with their bike counts, add a station (each run adds one station with a unique name) |
+| File | Covers | Variables to set before running |
+|---|---|---|
+| `auth-users-admin.postman_collection.json` | Register, login, profile, ride stats, damage reports, admin dashboard (registers its own rider) | `adminToken` (admin requests are skipped while it is empty) |
+| `bikes.postman_collection.json` | List/filter bikes, create bikes, update bike status | `adminToken`, `riderToken` |
+| `lock-location.postman_collection.json` | Lock status, bike location, ride stats | `deviceKey` (the `DEVICE_KEY` from `.env`), `token` (any user's JWT) |
+| `rentals.postman_collection.json` | Unlock, end ride, ride history (registers its own test riders in the Setup folder) | `adminToken` |
+| `stations.postman_collection.json` | List stations with their bike counts, add a station (each run adds one station with a unique name) | `adminToken`, `riderToken` |
+
+Running them in the Collection Runner:
+1. Build the database from `schema/01` → `04` and start the API (`npm start`). `baseUrl` already points at `http://localhost:3000`.
+2. Get the tokens: register a user with `POST /api/auth/register` and log in with `POST /api/auth/login`; the `token` in the reply is the `riderToken`. For `adminToken`, register a second user, promote it (`UPDATE users SET role = 'admin' WHERE email = '...';`) and log in again.
+3. Set the variables in the table above (collection → Variables), then Run. Every other variable has a working default for the seeded database.
+
+All five collections pass on a freshly seeded database, in any order, and can be run again. The bikes request "Create at full station -> 409" is skipped because the seed has no full station; set `fullStationId` to a full station's id to include it. Login and register allow 20 attempts per 15 minutes per IP, and one run of all five collections uses 11 (7 in auth-users-admin, 4 in rentals), so restart the API before running everything a second time within 15 minutes.
 
 ### User story IDs
 The Milestone 1 backlog lists the stories by name only. We number them in the M1 order: US-001 to US-022 are the Version 1 priority objectives and US-023 to US-035 are the later objectives. Branch names use these IDs (e.g. `feature/US-003-unlock-rentals`).

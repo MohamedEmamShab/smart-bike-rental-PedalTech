@@ -1,7 +1,7 @@
 {
   "info": {
     "name": "PedalTech - Bikes (Asser)",
-    "description": "Bike listing, creation, and admin status updates. Set adminToken and riderToken to valid JWTs before running. Set stationId to an active station with capacity; set fullStationId to a full station and rentedBikeId to a rented bike for the corresponding conflict cases. A successful create stores bikeId for the status requests.",
+    "description": "Bike listing, creation, and admin status updates. Set adminToken and riderToken to valid JWTs before running. stationId defaults to 1 (an active station with free docks) and rentedBikeId to 4 (the rented bike in the seed data). The seed has no full station, so the full-station request is skipped until fullStationId is set to one. A successful create stores bikeId for the status requests.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "item": [
@@ -205,6 +205,18 @@
           "name": "Create at full station -> 409",
           "event": [
             {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.collectionVariables.get('fullStationId')) {",
+                  "  console.log('fullStationId is empty: skipping (no full station in the seed data)');",
+                  "  pm.execution.skipRequest();",
+                  "}"
+                ]
+              }
+            },
+            {
               "listen": "test",
               "script": {
                 "type": "text/javascript",
@@ -398,7 +410,7 @@
     },
     {
       "key": "rentedBikeId",
-      "value": "",
+      "value": "4",
       "type": "string"
     }
   ]
