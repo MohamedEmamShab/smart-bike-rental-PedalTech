@@ -86,4 +86,15 @@ describe('bike status updates', () => {
 
     expect(query).toHaveBeenCalledTimes(2);
   });
+
+  test('a bike with no station cannot be made available -> 409', async () => {
+    const query = jest.spyOn(pool, 'query')
+      .mockResolvedValueOnce({ rows: [] }) // UPDATE skipped: station_id IS NULL
+      .mockResolvedValueOnce({ rows: [{ status: 'maintenance' }] });
+
+    await expect(bikeService.setStatus(1, 'available'))
+      .rejects.toMatchObject({ status: 409, message: expect.stringMatching(/not docked/) });
+
+    expect(query.mock.calls[0][0]).toContain('station_id IS NOT NULL');
+  });
 });
