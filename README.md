@@ -78,6 +78,7 @@ Collection link: _to be added_ · exported collections in `postman/` (import the
 | `rentals.postman_collection.json` | Unlock, end ride, ride history (registers its own test riders in the Setup folder) |
 | `lock-location.postman_collection.json` | Lock status, bike location, ride stats |
 | `bikes.postman_collection.json` | List/filter bikes, create bikes, and update bike status |
+| `stations.postman_collection.json` | List stations with their bike counts, add a station (each run adds one station with a unique name) |
 
 ### User story IDs
 The Milestone 1 backlog lists the stories by name only. We number them in the M1 order: US-001 to US-022 are the Version 1 priority objectives and US-023 to US-035 are the later objectives. Branch names use these IDs (e.g. `feature/US-003-unlock-rentals`).
