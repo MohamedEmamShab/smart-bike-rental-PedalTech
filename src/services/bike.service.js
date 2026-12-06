@@ -1,5 +1,7 @@
 const pool = require('../config/db');
 const HttpError = require('../utils/httpError');
+const crypto = require('crypto');
+const QRCode = require('qrcode');
 
 const BIKE_STATUSES = ['available', 'rented', 'broken', 'stolen', 'maintenance'];
 
@@ -83,8 +85,6 @@ async function createBike(body) {
     ? null
     : body.lock_device_id.trim();
 
-  const crypto = require('crypto');
-  const QRCode = require('qrcode');
   const qrCode = `PT-${crypto.randomUUID()}`;
   const qrDataUrl = await QRCode.toDataURL(qrCode);
 
@@ -139,23 +139,21 @@ async function setStatus(bikeId, status) {
     throw new HttpError(400, 'Status must be maintenance or available');
   }
 
-  const { rows: [bike] } = await pool.query(
-    'SELECT bike_id, status FROM bikes WHERE bike_id = $1',
-    [bikeId],
-  );
-  if (!bike) throw new HttpError(404, 'Bike not found');
-  if (bike.status === 'rented') {
-    throw new HttpError(409, 'Cannot change status while bike is rented');
-  }
-
   const { rows: [updated] } = await pool.query(
     `UPDATE bikes SET status = $2
-     WHERE bike_id = $1
+     WHERE bike_id = $1 AND status <> 'rented'
      RETURNING bike_id, station_id, status, is_locked,
                lat::float AS lat, lng::float AS lng, location_updated_at, created_at`,
     [bikeId, status],
   );
-  return updated;
+  if (updated) return updated;
+
+  const { rows: [bike] } = await pool.query(
+    'SELECT status FROM bikes WHERE bike_id = $1',
+    [bikeId],
+  );
+  if (!bike) throw new HttpError(404, 'Bike not found');
+  throw new HttpError(409, 'Cannot change status while bike is rented');
 }
 
 module.exports = { listBikes, createBike, setStatus, toPositiveInt };
