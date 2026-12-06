@@ -74,7 +74,7 @@ docs/copilot/     one GitHub Copilot screenshot per member
 Middleware order in `app.js`: helmet → cors → morgan → JSON body (100 kb) → routes → 404 → error handler. Login and register are rate-limited (20 attempts / 15 min per IP).
 
 ### Postman
-Collection link: _to be added_ · exported collections in `postman/` (import them in Postman with File → Import):
+Postman workspace (public, no sign-in needed): [Ewan Mohamed's Workspace](https://www.postman.com/ewan-essam2020-7444233/workspace/ewan-mohamed-s-workspace) · the same collections are exported in `postman/` (import them in Postman with File → Import):
 
 | File | Covers | Variables to set before running |
 |---|---|---|
