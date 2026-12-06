@@ -108,10 +108,13 @@ async function createBike(body) {
       if (docked >= station.capacity) throw new HttpError(409, 'Station is full');
     }
 
+    // A bike that is not docked at a station can't be unlocked (unlock needs its
+    // start station), so it starts as 'maintenance' instead of showing up as an
+    // available bike on the map. Dock it by adding it with a station_id.
     const insert = stationId === null
       ? `INSERT INTO bikes
            (qr_code, qr_data_url, lock_device_id, is_locked, status)
-         VALUES ($1, $2, $3, TRUE, 'available')
+         VALUES ($1, $2, $3, TRUE, 'maintenance')
          RETURNING bike_id, station_id, qr_code, qr_data_url, lock_device_id,
                    is_locked, status, lat::float AS lat, lng::float AS lng,
                    location_updated_at, created_at`
@@ -137,9 +140,12 @@ async function setStatus(bikeId, status) {
     throw new HttpError(400, 'Status must be maintenance or available');
   }
 
+  // One conditional UPDATE, so a ride that starts at the same moment can't be overwritten.
+  // 'available' also needs the bike to be docked: a bike with no station can't be unlocked.
   const { rows: [updated] } = await pool.query(
     `UPDATE bikes SET status = $2
      WHERE bike_id = $1 AND status <> 'rented'
+       AND ($2 <> 'available' OR station_id IS NOT NULL)
      RETURNING bike_id, station_id, status, is_locked,
                lat::float AS lat, lng::float AS lng, location_updated_at, created_at`,
     [bikeId, status],
@@ -151,7 +157,8 @@ async function setStatus(bikeId, status) {
     [bikeId],
   );
   if (!bike) throw new HttpError(404, 'Bike not found');
-  throw new HttpError(409, 'Cannot change status while bike is rented');
+  if (bike.status === 'rented') throw new HttpError(409, 'Cannot change status while bike is rented');
+  throw new HttpError(409, 'Bike is not docked at a station, so it cannot be made available');
 }
 
 module.exports = { listBikes, createBike, setStatus, toPositiveInt };
