@@ -15,7 +15,8 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('Status is 200', function () { pm.response.to.have.status(200); });"
+                  "pm.test('Status is 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Body has command lock or unlock', function () { pm.expect(pm.response.json().command).to.be.oneOf(['lock', 'unlock']); });"
                 ]
               }
             }
@@ -178,14 +179,14 @@
           }
         },
         {
-          "name": "Post location - success (201)",
+          "name": "Post location - success (200)",
           "event": [
             {
               "listen": "test",
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('Status is 201', function () { pm.response.to.have.status(201); });"
+                  "pm.test('Status is 200', function () { pm.response.to.have.status(200); });"
                 ]
               }
             }
@@ -216,7 +217,12 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"lat\": 30.0444,\n  \"lng\": 31.2357\n}"
+              "raw": "{\n  \"lat\": 30.0444,\n  \"lng\": 31.2357\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
             }
           }
         },
@@ -255,7 +261,12 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"lat\": 30.0444,\n  \"lng\": 31.2357\n}"
+              "raw": "{\n  \"lat\": 30.0444,\n  \"lng\": 31.2357\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
             }
           }
         },
@@ -298,7 +309,12 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"lat\": 30.0444\n}"
+              "raw": "{\n  \"lat\": 30.0444\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
             }
           }
         },
@@ -341,7 +357,12 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"lat\": 95,\n  \"lng\": 31.2357\n}"
+              "raw": "{\n  \"lat\": 95,\n  \"lng\": 31.2357\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
             }
           }
         },
@@ -384,7 +405,12 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"lat\": 30.0444,\n  \"lng\": 31.2357\n}"
+              "raw": "{\n  \"lat\": 30.0444,\n  \"lng\": 31.2357\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
             }
           }
         },
@@ -531,7 +557,8 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('Status is 200', function () { pm.response.to.have.status(200); });"
+                  "pm.test('Status is 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('Body has total_minutes', function () { pm.expect(pm.response.json()).to.have.property('total_minutes'); });"
                 ]
               }
             }
@@ -598,11 +625,11 @@
     },
     {
       "key": "deviceKey",
-      "value": "PUT-YOUR-DEVICE_KEY-FROM-.env-HERE"
+      "value": ""
     },
     {
       "key": "token",
-      "value": "PASTE-A-LOGIN-TOKEN-HERE"
+      "value": ""
     },
     {
       "key": "bikeId",
