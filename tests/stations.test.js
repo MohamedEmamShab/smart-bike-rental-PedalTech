@@ -54,4 +54,20 @@ describe('station routes (no DB)', () => {
 
     expect(res.status).toBe(400);
   });
+
+  test('extra fields such as status -> 400', async () => {
+    const res = await request(app)
+      .post('/api/stations')
+      .set('Authorization', `Bearer ${token('admin')}`)
+      .send({
+        name: 'Test Station',
+        latitude: 30,
+        longitude: 31,
+        capacity: 10,
+        status: 'inactive',
+      });
+
+    expect(res.status).toBe(400);
+    expect(res.body).toEqual({ error: 'Fields not allowed', fields: ['status'] });
+  });
 });

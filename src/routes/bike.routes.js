@@ -1,6 +1,6 @@
 const router = require('express').Router();
 
-// Owner: Asser (list/create/status), Ayad (unlock, took over Ahmed's part), Youssef (lock-status, location). Mounted at /api/bikes by routes/index.js.
+// Owner: Asser (list/create/status), Ayad (unlock, took over Kenawy's part), Youssef (lock-status, location). Mounted at /api/bikes by routes/index.js.
 // Endpoints to add (see the work plan, section 4):
 //   GET   /                JWT     list / filter bikes                     (Asser)
 //   POST  /                admin   add bike + QR code                      (Asser)
@@ -51,7 +51,7 @@ router.get('/:id/lock-status', deviceAuth, validateBikeId(), lockCtrl.getLockSta
 router.post('/:id/location', deviceAuth, validateBikeId(), requireLocationBody('lat', 'lng'), lockCtrl.postLocation);
 router.get('/:id/location', authenticateJwt, validateBikeId(), lockCtrl.getLocation);
 
-// ---- Unlock (Ayad, took over Ahmed's part) ----
+// ---- Unlock (Ayad, took over Kenawy's part) ----
 // This block requires what it needs under its own names, so it doesn't clash
 // with the imports Asser and Youssef add at the top of the file.
 const rentalCtrl = require('../controllers/rental.controller');

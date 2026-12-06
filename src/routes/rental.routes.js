@@ -3,7 +3,7 @@ const ctrl = require('../controllers/rental.controller');
 const { authenticate } = require('../middleware/auth');
 const { validateId, requireBody } = require('../middleware/validate');
 
-// Owner: Ayad (took over Ahmed's part). Mounted at /api/rentals by routes/index.js.
+// Owner: Ayad (took over Kenawy's part). Mounted at /api/rentals by routes/index.js.
 // Starting a ride is in bike.routes.js: POST /api/bikes/:id/unlock.
 // /history must stay ABOVE any /:id route, otherwise "history" would be read as an id.
 router.get('/history', authenticate, ctrl.history);                                         // own past rides
