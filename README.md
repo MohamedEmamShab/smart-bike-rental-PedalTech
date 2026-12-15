@@ -1,5 +1,5 @@
 # Smart Bike Rental App - PedalTech
-Software Engineering - GIU Cairo - Milestones 2 & 3
+Software Engineering - GIU Cairo - Milestones 2, 3 & 4
 ## Team
 | Name | ID | Role in team |
 |------|----|--------------|
@@ -164,3 +164,53 @@ The Milestone 1 backlog lists the stories by name only. We number them in the M1
 | GET /api/admin/stats | admin | US-019 Admin Dashboard, US-035 Admin Analytics |
 
 US-030 (Maintenance Management) and US-034 (Physical Smart-Lock Integration) are "later" objectives in M1; the Milestone 3 brief requires their endpoints now, so they are delivered early.
+
+## Frontend (Milestone 4)
+React app made with Vite, in the `frontend/` folder. It talks only to the Express API above.
+
+### How to run
+1. Start the API first (see Backend, `npm run dev` in the repo root).
+2. In a second terminal: `cd frontend`, then `npm install`
+3. Copy `frontend/.env.example` to `frontend/.env`. `VITE_API_URL` is the address of the API; the default is right for a local API.
+4. `npm run dev`, then open http://localhost:5173
+5. Production build: `npm run build`, then `npm run preview` (http://localhost:4173)
+6. Automated tests: `npm test` (inside `frontend/`; no API or database needed)
+
+Deployed link: not deployed yet.
+
+### Structure
+```
+frontend/
+|-- index.html  vite.config.js
+|-- public/             static files
+|-- src/
+|   |-- main.jsx  App.jsx         all routes
+|   |-- api/client.js             the one Axios instance, errorMessage()
+|   |-- context/AuthContext.jsx   user (id, role), login(), logout()
+|   |-- styles/                   tokens.css (colours), app.css (shared classes)
+|   |-- components/               ProtectedRoute, Page, Navbar, OfflineBanner, InstallButton, AuthCard
+|   `-- pages/                    one file per page, admin pages in admin/
+`-- tests/              Vitest + Testing Library
+```
+- **Token:** login stores the JWT in `localStorage` and `api/client.js` adds it to every request. When the API answers 401 to that token, or the token expires, the user is logged out and sent to `/login`.
+- **Routes:** without a login every page redirects to `/login`; a rider who opens an `/admin` page is sent to `/stations`. This is only for user experience: the real protection is `authenticate` and `authorize('admin')` in the API.
+- **Adding to a page:** edit only that page's file (its route and menu entry already exist). Use `api.get(...)` / `api.post(...)` from `api/client.js`, show `errorMessage(err)` when a request fails, and wrap the content in `<Page title="...">`.
+- **Caching rule for the PWA:** name every cache that holds API data `api-...`. Logging out deletes those caches, so the next person on the same phone can't see the previous user's data.
+
+### Pages → user stories
+| Page | Route | API calls | Access | User stories | Status |
+|------|-------|-----------|--------|--------------|--------|
+| Register | `/register` | POST /api/auth/register | public | US-001, US-021 | done |
+| Login | `/login` | POST /api/auth/login | public | US-001, US-021 | done |
+| Stations | `/stations` | GET /api/stations | rider | US-004 | to do |
+| Bikes | `/bikes` | GET /api/bikes | rider | US-002 | to do |
+| Unlock (QR) | `/unlock/:bikeId` | POST /api/bikes/:id/unlock | rider | US-003, US-010, US-015, US-016 | to do |
+| Active ride | `/ride` | GET /api/bikes/:id/location, POST /api/rentals/:id/end | rider | US-007, US-011, US-017, US-018 | to do |
+| History | `/history` | GET /api/rentals/history | rider | US-010, US-011 | to do |
+| Profile & stats | `/profile` | GET/PATCH /api/users/me, GET /api/users/me/stats | rider | US-014, US-017, US-022 | to do |
+| Report damage | `/report` | POST /api/reports | rider | US-012 | to do |
+| Admin: stations | `/admin/stations` | GET/POST /api/stations | admin | US-004, US-019 | to do |
+| Admin: bikes | `/admin/bikes` | GET/POST /api/bikes, PATCH /api/bikes/:id/status | admin | US-019, US-030 | to do |
+| Admin: reports | `/admin/reports` | GET /api/reports | admin | US-019, US-031 | to do |
+| Admin: statistics | `/admin/stats` | GET /api/admin/stats | admin | US-019, US-035 | to do |
+| Offline page | `/offline.html` | none (static) | public | no story (PWA requirement) | to do |

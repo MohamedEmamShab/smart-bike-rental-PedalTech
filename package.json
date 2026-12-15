@@ -25,6 +25,9 @@
   },
   "homepage": "https://github.com/MohamedEmamShab/smart-bike-rental-PedalTech#readme",
   "jest": {
+    "roots": [
+      "<rootDir>/tests"
+    ],
     "setupFilesAfterEnv": [
       "<rootDir>/tests/helpers/active-user.mock.js"
     ]

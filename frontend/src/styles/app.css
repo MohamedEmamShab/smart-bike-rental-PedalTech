@@ -1,0 +1,154 @@
+/* Shared building blocks: .card .btn .btn-danger .btn-outline .field .hint .alert
+   Mobile first; the one wide-screen rule is at the end. */
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--surface);
+  color: var(--ink);
+  font: 1rem/1.5 var(--font);
+}
+
+h1, h2, p { margin: 0; }
+a { color: var(--red); }
+
+:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+
+/* ---- Building blocks ---- */
+.card {
+  background: var(--white);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 1rem;
+}
+
+.btn {
+  display: block;
+  width: 100%;
+  min-height: 3rem;
+  padding: 0.5rem 1rem;
+  border: 2px solid var(--gold);
+  border-radius: var(--radius);
+  background: var(--gold);
+  color: var(--white);
+  font: 700 1.2rem/1.3 var(--font);
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+}
+.btn:hover { background: var(--gold-dark); border-color: var(--gold-dark); }
+.btn-danger { background: var(--red); border-color: var(--red); }
+.btn-danger:hover { background: #a01f22; border-color: #a01f22; }
+.btn-outline { background: var(--white); color: var(--gold-dark); }
+.btn-outline:hover { background: var(--gold-tint); }
+.btn:disabled { opacity: 0.6; cursor: default; }
+
+.field { display: block; margin-top: 1rem; font-weight: 600; }
+.field input, .field select, .field textarea {
+  display: block;
+  width: 100%;
+  min-height: 2.9rem;
+  margin-top: 0.3rem;
+  padding: 0.55rem 0.75rem;
+  border: 1px solid #8f897b;
+  border-radius: 8px;
+  background: var(--white);
+  color: var(--ink);
+  font: 400 1rem/1.4 var(--font); /* below 16px, iPhones zoom in on the field */
+}
+.hint { margin-top: 0.3rem; color: var(--muted); font-size: 0.875rem; }
+
+.alert {
+  margin-top: 1rem;
+  padding: 0.7rem 0.9rem;
+  border: 1px solid var(--gold);
+  border-radius: 8px;
+  background: var(--gold-tint);
+}
+.alert-error { border-color: var(--red); background: var(--red-tint); color: #8f1a1d; }
+
+/* ---- Login and register ---- */
+.auth { display: grid; min-height: 100dvh; padding: 1.5rem 1rem; }
+.auth-card { width: 100%; max-width: 24rem; margin: auto; }
+.auth-logo { display: block; margin: 0 auto 0.6rem; }
+.auth-brand { color: var(--gold-dark); font-weight: 600; text-align: center; }
+.auth-card h1 { font-size: 1.75rem; line-height: 1.2; text-align: center; }
+.auth-card .btn { margin-top: 1.5rem; }
+.auth-switch { margin-top: 1.25rem; text-align: center; }
+
+/* ---- Pages after login ---- */
+.shell { display: grid; grid-template-rows: 1fr auto; min-height: 100dvh; }
+.page { min-width: 0; }
+.page-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: calc(0.7rem + env(safe-area-inset-top)) 1rem 0.7rem;
+  background: var(--gold);
+  color: var(--white);
+}
+.page-header h1 { font-size: 1.35rem; line-height: 1.3; }
+.header-btn {
+  flex: none;
+  min-height: 2.5rem;
+  padding: 0.3rem 0.8rem;
+  border: 0;
+  border-radius: 8px;
+  background: var(--white);
+  color: var(--gold-dark);
+  font: 600 0.95rem var(--font);
+  cursor: pointer;
+}
+.page-body { display: grid; gap: 1rem; max-width: 60rem; margin: 0 auto; padding: 1rem; }
+
+.navbar {
+  position: sticky;
+  bottom: 0;
+  z-index: 1000; /* above the Leaflet map */
+  display: flex;
+  border-top: 1px solid var(--line);
+  background: var(--white);
+  padding-bottom: env(safe-area-inset-bottom);
+}
+.navbar a {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.15rem;
+  padding: 0.5rem 0.15rem;
+  color: var(--muted);
+  font-size: 0.8rem;
+  text-decoration: none;
+}
+.navbar a.active { color: var(--gold-dark); font-weight: 700; box-shadow: inset 0 3px var(--gold); }
+.navbar a:focus-visible { outline-offset: -3px; }
+.navbar svg {
+  width: 1.5rem;
+  height: 1.5rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* ---- Wide screens: the navigation moves to the left ---- */
+@media (min-width: 56rem) {
+  .shell { grid-template: 1fr / 13rem 1fr; }
+  .navbar {
+    order: -1;
+    top: 0;
+    bottom: auto;
+    flex-direction: column;
+    gap: 0.25rem;
+    height: 100dvh;
+    padding: 1rem 0.75rem;
+    border-top: 0;
+    border-right: 1px solid var(--line);
+  }
+  .navbar a { flex: none; flex-direction: row; gap: 0.75rem; padding: 0.65rem 0.75rem; border-radius: 8px; font-size: 1rem; }
+  .navbar a.active { background: var(--gold-tint); box-shadow: none; }
+}
