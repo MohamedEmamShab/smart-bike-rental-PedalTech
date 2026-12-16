@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Link, Navigate, useNavigate } from 'react-router-dom';
 import AuthCard from '../components/AuthCard.jsx';
 import api, { errorMessage } from '../api/client.js';
-import { useAuth } from '../context/AuthContext.jsx';
+import { homePath, useAuth } from '../context/AuthContext.jsx';
 
 const MIN_AGE_YEARS = 15; // same rule as the API
 
@@ -24,7 +24,7 @@ export default function Register() {
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
 
-  if (user) return <Navigate to="/stations" replace />;
+  if (user) return <Navigate to={homePath(user)} replace />;
 
   // Each input's name is the name of the field in the API.
   const bind = (name) => ({

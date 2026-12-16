@@ -6,6 +6,12 @@ const AuthContext = createContext(null);
 
 export const useAuth = () => useContext(AuthContext);
 
+// The first page after login, and where "/" leads.
+export const homePath = (user) => (user.role === 'admin' ? '/admin/stats' : '/stations');
+
+// Browsers run a timer at once if its delay is longer than this (about 24.8 days).
+const MAX_TIMER_MS = 2 ** 31 - 1;
+
 // The user stored in the saved token, or null if there is no token or it has expired.
 // The payload is only decoded here, not verified: the API checks the signature on every request.
 function readUser() {
@@ -65,10 +71,18 @@ export function AuthProvider({ children }) {
   // when the app comes back to the screen.
   useEffect(() => {
     if (!user) return undefined;
+    let timer;
     const check = () => {
-      if (!readUser()) logout('Your session has ended. Please sign in again.');
+      clearTimeout(timer);
+      const current = readUser();
+      if (!current) {
+        logout('Your session has ended. Please sign in again.');
+        return;
+      }
+      // For a very long login the timer ends early, and this sets the next one.
+      timer = setTimeout(check, Math.min(current.exp * 1000 - Date.now(), MAX_TIMER_MS));
     };
-    const timer = setTimeout(check, user.exp * 1000 - Date.now());
+    check();
     document.addEventListener('visibilitychange', check);
     return () => {
       clearTimeout(timer);
