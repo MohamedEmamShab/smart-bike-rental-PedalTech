@@ -59,6 +59,21 @@ describe('route protection', () => {
     renderApp('/register');
     await heading('Stations');
   });
+
+  test.each(['/', '/no-such-page', '/login', '/register'])(
+    'logged-in admin opening %s goes to statistics',
+    async (path) => {
+      setToken(makeToken({ role: 'admin' }));
+      renderApp(path);
+      await heading('Statistics');
+    },
+  );
+
+  test.each(['/', '/no-such-page'])('logged-in rider opening %s goes to stations', async (path) => {
+    setToken(makeToken());
+    renderApp(path);
+    await heading('Stations');
+  });
 });
 
 describe('login', () => {
@@ -133,6 +148,17 @@ describe('end of the session', () => {
     setToken(makeToken({ expiresIn: 60 }));
     renderApp('/stations');
     act(() => vi.advanceTimersByTime(58_000));
+    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Stations');
+    act(() => vi.advanceTimersByTime(3_000));
+    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Sign in');
+  });
+
+  test('a token that lasts longer than the longest browser timer still expires on time', () => {
+    const DAY = 24 * 60 * 60; // a browser timer lasts 24.8 days at most
+    vi.useFakeTimers();
+    setToken(makeToken({ expiresIn: 60 * DAY }));
+    renderApp('/stations');
+    act(() => vi.advanceTimersByTime((60 * DAY - 2) * 1000));
     expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Stations');
     act(() => vi.advanceTimersByTime(3_000));
     expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Sign in');

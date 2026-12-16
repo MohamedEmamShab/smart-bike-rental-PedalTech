@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Link, Navigate, useLocation } from 'react-router-dom';
 import AuthCard from '../components/AuthCard.jsx';
 import { errorMessage } from '../api/client.js';
-import { useAuth } from '../context/AuthContext.jsx';
+import { homePath, useAuth } from '../context/AuthContext.jsx';
 
 // Owner: Ayad. POST /api/auth/login (US-001, US-021)
 export default function Login() {
@@ -15,11 +15,11 @@ export default function Login() {
 
   // Runs after a successful login, and for a logged-in user who opens /login.
   if (user) {
-    const home = user.role === 'admin' ? '/admin/stats' : '/stations';
-    // "/" and unknown addresses arrive here as /stations, which is not an admin's home.
+    // Go back to the page that was asked for. Not /stations for an admin: that is usually
+    // left over from a rider who logged out on this device.
     const from = state?.from;
     const goBack = from && !(user.role === 'admin' && from.pathname === '/stations');
-    return <Navigate to={goBack ? from : home} replace />;
+    return <Navigate to={goBack ? from : homePath(user)} replace />;
   }
 
   async function handleSubmit(event) {
