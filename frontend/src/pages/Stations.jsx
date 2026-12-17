@@ -68,29 +68,46 @@ export default function Stations() {
           : 0;
         const active = station.status === 'active';
 
-        return (
-          <Link
-            className="card station-card"
-            to={`/bikes?station_id=${station.station_id}`}
-            key={station.station_id}
-          >
+        const cardContent = (
+          <>
             <div className="station-card-heading">
               <h2>{station.name}</h2>
               <span className={active ? 'station-availability-label' : 'station-closed'}>
-                {active ? `${station.available_bikes} bikes free` : 'Closed'}
+                {active
+                  ? `${station.available_bikes} ${station.available_bikes === 1 ? 'bike' : 'bikes'} free`
+                  : 'Closed'}
               </span>
             </div>
-            <div
-              className="station-availability-bar"
-              role="img"
-              aria-label={`${station.available_bikes} of ${station.capacity} bikes available`}
-            >
-              <span style={{ width: `${ratio}%` }} />
-            </div>
-            <p className="hint">
-              {station.available_bikes} of {station.capacity} bikes available
-            </p>
+            {active && (
+              <>
+                <div
+                  className="station-availability-bar"
+                  role="img"
+                  aria-label={`${station.available_bikes} of ${station.capacity} bikes available`}
+                >
+                  <span style={{ width: `${ratio}%` }} />
+                </div>
+                <p className="hint">
+                  {station.available_bikes} of {station.capacity} bikes available
+                </p>
+              </>
+            )}
+          </>
+        );
+
+        return active ? (
+          <Link
+            className="card station-card"
+            to={`/bikes?station_id=${station.station_id}`}
+            state={{ stationName: station.name }}
+            key={station.station_id}
+          >
+            {cardContent}
           </Link>
+        ) : (
+          <article className="card station-card" key={station.station_id}>
+            {cardContent}
+          </article>
         );
       })}
     </Page>

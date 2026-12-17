@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
+import { Link, useLocation, useSearchParams } from 'react-router-dom';
 import Page from '../components/Page.jsx';
 import api, { errorMessage } from '../api/client.js';
 import './Bikes.css';
@@ -8,7 +8,11 @@ import './Bikes.css';
 // API: GET /bikes, filters ?status= and ?station_id= (US-002)
 export default function Bikes() {
   const [searchParams] = useSearchParams();
+  const { state } = useLocation();
   const stationId = searchParams.get('station_id');
+  const stationNameFromState = state?.stationName;
+  const [stationName, setStationName] = useState(stationNameFromState ?? '');
+  const [stationNameError, setStationNameError] = useState('');
   const [bikes, setBikes] = useState(null);
   const [error, setError] = useState('');
   const [reload, setReload] = useState(0);
@@ -35,8 +39,40 @@ export default function Bikes() {
     };
   }, [stationId, reload]);
 
+  useEffect(() => {
+    if (!stationId) {
+      setStationName('');
+      setStationNameError('');
+      return undefined;
+    }
+
+    if (stationNameFromState) {
+      setStationName(stationNameFromState);
+      setStationNameError('');
+      return undefined;
+    }
+
+    let active = true;
+    setStationName('');
+    setStationNameError('');
+    api.get('/stations')
+      .then(({ data }) => {
+        if (!active) return;
+        const station = data.find((item) => String(item.station_id) === stationId);
+        setStationName(station?.name ?? '');
+      })
+      .catch((err) => {
+        if (active) setStationNameError(errorMessage(err));
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [stationId, stationNameFromState]);
+
   return (
-    <Page title={stationId ? `Bikes at station ${stationId}` : 'Bikes'}>
+    <Page title={stationName ? `Bikes at ${stationName}` : 'Bikes'}>
+      {stationNameError && <p className="alert alert-error" role="alert">{stationNameError}</p>}
       {error && (
         <div>
           <p className="alert alert-error" role="alert">{error}</p>
