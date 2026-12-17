@@ -1,0 +1,16 @@
+.bike-card h2 {
+  font-size: 1.1rem;
+}
+
+.bike-unlock,
+.bike-back {
+  margin-top: 1rem;
+}
+
+.bike-status {
+  text-transform: capitalize;
+}
+
+.bike-retry {
+  margin-top: 0.75rem;
+}
