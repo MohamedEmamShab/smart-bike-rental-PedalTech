@@ -68,7 +68,9 @@ export default function AdminReports() {
               <strong>Bike #{report.bike_id}</strong>
               <span style={{ textTransform: 'capitalize' }}>{report.status}</span>
             </div>
-            <p style={{ margin: '0.5rem 0' }}>{report.description}</p>
+            <p style={{ margin: '0.5rem 0', overflowWrap: 'anywhere', wordBreak: 'break-word' }}>
+  {report.description}
+</p>
             <p className="hint" style={{ margin: 0 }}>
               Reported by {report.reporter_name || 'Unknown'} &middot;{' '}
               {report.created_at ? new Date(report.created_at).toLocaleString() : '—'}
