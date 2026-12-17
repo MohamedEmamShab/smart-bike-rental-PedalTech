@@ -1,5 +1,5 @@
 import { BrowserRouter, Navigate, Outlet, Route, Routes } from 'react-router-dom';
-import { AuthProvider } from './context/AuthContext.jsx';
+import { AuthProvider, homePath, useAuth } from './context/AuthContext.jsx';
 import ProtectedRoute from './components/ProtectedRoute.jsx';
 import Navbar from './components/Navbar.jsx';
 import OfflineBanner from './components/OfflineBanner.jsx';
@@ -26,6 +26,12 @@ function Shell() {
       <Navbar />
     </div>
   );
+}
+
+// "/" and unknown addresses: the user's own home page, or login.
+function Home() {
+  const { user } = useAuth();
+  return <Navigate to={user ? homePath(user) : '/login'} replace />;
 }
 
 // Every page is already connected here, so owners only edit their own page file.
@@ -60,8 +66,7 @@ export function AppRoutes() {
         </Route>
       </Route>
 
-      {/* "/" and unknown addresses. ProtectedRoute sends visitors on to /login. */}
-      <Route path="*" element={<Navigate to="/stations" replace />} />
+      <Route path="*" element={<Home />} />
     </Routes>
   );
 }
