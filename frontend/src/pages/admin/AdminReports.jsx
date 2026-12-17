@@ -30,7 +30,7 @@ export default function AdminReports() {
   }, [status]);
 
   return (
-    <Page title="Admin Reports">
+    <Page title="Reports">
       <div className="field" style={{ marginBottom: '1rem' }}>
         <label htmlFor="report-status-filter">Filter by status</label>
         <select
@@ -61,7 +61,7 @@ export default function AdminReports() {
         reports?.map((report) => (
           <div
             className="card"
-            key={report.report_id ?? report.id ?? `${report.bike_id}-${report.created_at}`}
+            key={report.damage_report_id}
             style={{ marginBottom: '0.75rem' }}
           >
             <div style={{ display: 'flex', justifyContent: 'space-between', gap: '0.5rem' }}>
@@ -69,8 +69,8 @@ export default function AdminReports() {
               <span style={{ textTransform: 'capitalize' }}>{report.status}</span>
             </div>
             <p style={{ margin: '0.5rem 0', overflowWrap: 'anywhere', wordBreak: 'break-word' }}>
-  {report.description}
-</p>
+             {report.description}
+            </p>
             <p className="hint" style={{ margin: 0 }}>
               Reported by {report.reporter_name || 'Unknown'} &middot;{' '}
               {report.created_at ? new Date(report.created_at).toLocaleString() : '—'}

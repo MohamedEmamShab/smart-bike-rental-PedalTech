@@ -128,7 +128,7 @@ export default function AdminStats() {
                       style={{
                         width: '100%',
                         height: '12px',
-                        backgroundColor: '#e5e2dc',
+                        backgroundColor: 'var(--line)',
                         borderRadius: '6px',
                         overflow: 'hidden',
                       }}
@@ -137,7 +137,7 @@ export default function AdminStats() {
                         style={{
                           width: `${pct}%`,
                           height: '100%',
-                          backgroundColor: '#B8812A',
+                          backgroundColor: 'var(--gold)',
                           borderRadius: '6px',
                         }}
                       />
