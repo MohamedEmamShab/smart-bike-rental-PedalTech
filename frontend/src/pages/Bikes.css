@@ -1,0 +1,25 @@
+.bike-card-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.bike-card h2 {
+  font-size: 1.1rem;
+}
+
+.bike-unlock,
+.bike-back {
+  margin-top: 1rem;
+}
+
+.bike-status {
+  flex: none;
+  font-weight: 700;
+  text-transform: capitalize;
+}
+
+.bike-retry {
+  margin-top: 0.75rem;
+}

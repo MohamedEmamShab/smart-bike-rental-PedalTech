@@ -6,7 +6,10 @@ import { makeToken, mockApi, renderApp } from './helpers.jsx';
 
 const heading = (name) => screen.findByRole('heading', { level: 1, name });
 
-beforeEach(() => localStorage.clear());
+beforeEach(() => {
+  localStorage.clear();
+  mockApi(() => [200, []]);
+});
 afterEach(() => {
   vi.useRealTimers();
   vi.unstubAllGlobals();
