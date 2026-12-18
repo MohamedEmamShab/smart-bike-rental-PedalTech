@@ -19,7 +19,7 @@ function Summary({ ride }) {
     ['CO₂ saved', `${Number(ride.co2_saved_g ?? 0).toFixed(0)} g`],
     ['Calories burned', `${Number(ride.calories_burned ?? 0).toFixed(0)} kcal`],
     ['Ride time', `${ride.minutes ?? 0} min`],
-    ['Total cost', `${Number(ride.total_cost ?? 0).toFixed(2)}`],
+    ['Total cost', `EGP ${Number(ride.total_cost ?? 0).toFixed(2)}`],
   ];
 
   return (
@@ -35,7 +35,7 @@ function Summary({ ride }) {
       </div>
       {Number(ride.outstanding_amount ?? 0) > 0 && (
         <p className="alert" role="status">
-          Still to pay: {Number(ride.outstanding_amount).toFixed(2)}
+          Still to pay: EGP {Number(ride.outstanding_amount).toFixed(2)}
         </p>
       )}
       <Link className="btn btn-outline ride-back-link" to="/stations">Back to stations</Link>

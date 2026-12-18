@@ -225,8 +225,8 @@ describe('active ride', () => {
     expect(screen.getByText('450 g')).toBeTruthy();
     expect(screen.getByText('72 kcal')).toBeTruthy();
     expect(screen.getByText('5 min')).toBeTruthy();
-    expect(screen.getByText('3.25')).toBeTruthy();
-    expect(screen.getByRole('status').textContent).toContain('Still to pay: 1.25');
+    expect(screen.getByText('EGP 3.25')).toBeTruthy();
+    expect(screen.getByRole('status').textContent).toContain('Still to pay: EGP 1.25');
 
     const endRequest = requests.find((request) => request.url === '/rentals/12/end');
     expect(JSON.parse(endRequest.data)).toEqual({ end_station_id: 1 });
