@@ -106,4 +106,26 @@ describe('bikes', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Try again' }));
     expect(await screen.findByText('No bikes at this station yet.')).toBeTruthy();
   });
+
+  test('retries the optional station name lookup without duplicating or retaining its error', async () => {
+    const attempts = { '/bikes': 0, '/stations': 0 };
+    mockApi((config) => {
+      attempts[config.url] += 1;
+      if (attempts[config.url] === 1) return [503, { error: 'Service unavailable' }];
+      if (config.url === '/stations') {
+        return [200, [{ station_id: 1, name: 'Central', status: 'active' }]];
+      }
+      return [200, []];
+    });
+
+    renderApp('/bikes?station_id=1');
+    expect(await screen.findByRole('alert')).toBeTruthy();
+    expect(screen.getAllByRole('alert')).toHaveLength(1);
+
+    await userEvent.click(screen.getByRole('button', { name: 'Try again' }));
+    expect(await screen.findByRole('heading', { name: 'Bikes at Central' })).toBeTruthy();
+    expect(await screen.findByText('No bikes at this station yet.')).toBeTruthy();
+    expect(screen.queryByRole('alert')).toBeNull();
+    expect(attempts).toEqual({ '/bikes': 2, '/stations': 2 });
+  });
 });

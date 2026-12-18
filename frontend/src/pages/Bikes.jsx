@@ -12,7 +12,6 @@ export default function Bikes() {
   const stationId = searchParams.get('station_id');
   const stationNameFromState = state?.stationName;
   const [stationName, setStationName] = useState(stationNameFromState ?? '');
-  const [stationNameError, setStationNameError] = useState('');
   const [bikes, setBikes] = useState(null);
   const [error, setError] = useState('');
   const [reload, setReload] = useState(0);
@@ -42,37 +41,31 @@ export default function Bikes() {
   useEffect(() => {
     if (!stationId) {
       setStationName('');
-      setStationNameError('');
       return undefined;
     }
 
     if (stationNameFromState) {
       setStationName(stationNameFromState);
-      setStationNameError('');
       return undefined;
     }
 
     let active = true;
     setStationName('');
-    setStationNameError('');
     api.get('/stations')
       .then(({ data }) => {
         if (!active) return;
         const station = data.find((item) => String(item.station_id) === stationId);
         setStationName(station?.name ?? '');
       })
-      .catch((err) => {
-        if (active) setStationNameError(errorMessage(err));
-      });
+      .catch(() => {});
 
     return () => {
       active = false;
     };
-  }, [stationId, stationNameFromState]);
+  }, [stationId, stationNameFromState, reload]);
 
   return (
     <Page title={stationName ? `Bikes at ${stationName}` : 'Bikes'}>
-      {stationNameError && <p className="alert alert-error" role="alert">{stationNameError}</p>}
       {error && (
         <div>
           <p className="alert alert-error" role="alert">{error}</p>
