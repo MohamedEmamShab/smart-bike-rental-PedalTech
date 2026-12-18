@@ -14,8 +14,11 @@ vi.mock('html5-qrcode', () => ({
       scannerState.instance = this;
     }
 
+    getState = () => (this.isScanning ? 2 : 1);
+
     start = vi.fn(async (_camera, _config, onScan) => {
       this.onScan = onScan;
+      if (scannerState.startPromise) await scannerState.startPromise;
       this.isScanning = true;
     });
 
@@ -45,6 +48,7 @@ beforeEach(() => {
   localStorage.clear();
   setToken(makeToken());
   scannerState.instance = null;
+  scannerState.startPromise = null;
 });
 
 afterEach(() => {
@@ -110,6 +114,26 @@ describe('unlock', () => {
     unmount();
     await waitFor(() => expect(scannerState.instance.stop).toHaveBeenCalledOnce());
     expect(scannerState.instance.clear).toHaveBeenCalledOnce();
+  });
+
+  test('stops a scanner that is starting when leaving the unlock page', async () => {
+    let finishStart;
+    scannerState.startPromise = new Promise((resolve) => {
+      finishStart = resolve;
+    });
+    mockApi(() => [200, []]);
+    const { unmount } = renderApp('/unlock/3');
+
+    await userEvent.click(screen.getByRole('button', { name: 'Scan QR code' }));
+    await waitFor(() => expect(scannerState.instance?.start).toHaveBeenCalledOnce());
+    expect(scannerState.instance.isScanning).toBe(false);
+    vi.spyOn(scannerState.instance, 'getState').mockReturnValue(2);
+
+    unmount();
+    expect(scannerState.instance.stop).toHaveBeenCalled();
+    finishStart();
+    await waitFor(() => expect(scannerState.instance.isScanning).toBe(false));
+    expect(scannerState.instance.clear).toHaveBeenCalled();
   });
 
   test('shows conflict links and handles admin access errors', async () => {

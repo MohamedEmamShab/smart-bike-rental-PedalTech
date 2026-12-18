@@ -26,7 +26,7 @@ export default function Unlock() {
     if (!scanner) return;
 
     try {
-      if (scanner.isScanning) await scanner.stop();
+      if (scanner.getState() === 2) await scanner.stop();
       scanner.clear();
     } catch (stopError) {
       console.error('Could not stop the QR scanner cleanly.', stopError);
@@ -49,7 +49,7 @@ export default function Unlock() {
         }
       };
 
-      if (scanner.isScanning) {
+      if (scanner.getState() === 2) {
         scanner.stop().then(clear).catch((stopError) => {
           console.error('Could not stop the QR scanner on page exit.', stopError);
         });
@@ -111,7 +111,7 @@ export default function Unlock() {
       );
       if (!pageActiveRef.current) {
         scannerRef.current = null;
-        if (scanner.isScanning) await scanner.stop();
+        if (scanner.getState() === 2) await scanner.stop();
         scanner.clear();
         return;
       }
