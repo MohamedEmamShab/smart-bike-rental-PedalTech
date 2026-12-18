@@ -1,0 +1,18 @@
+.unlock-card > p:first-child {
+  margin-bottom: 0.75rem;
+}
+
+.unlock-qr-reader {
+  width: 100%;
+  max-width: 24rem;
+  margin: 0 auto;
+}
+
+.unlock-camera-button,
+.unlock-submit {
+  margin-top: 1rem;
+}
+
+.unlock-conflict-links {
+  margin-top: 0.75rem;
+}
