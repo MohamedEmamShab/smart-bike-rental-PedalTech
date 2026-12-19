@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import Page from '../components/Page';
 import api, { errorMessage } from '../api/client';
 
@@ -7,12 +7,40 @@ const MAX_DESCRIPTION = 1000;
 // Owner: Mohamed Emam.
 // API: POST /reports with { bike_id, description, rental_id? } (US-012)
 export default function Report() {
+  const [bikes, setBikes] = useState([]);
+  const [loadingBikes, setLoadingBikes] = useState(true);
+  const [bikesError, setBikesError] = useState('');
+
   const [bikeId, setBikeId] = useState('');
   const [rentalId, setRentalId] = useState('');
   const [description, setDescription] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
   const [success, setSuccess] = useState(null);
+
+  useEffect(() => {
+    let active = true;
+    setLoadingBikes(true);
+    setBikesError('');
+
+    api
+      .get('/bikes')
+      .then(({ data }) => {
+        if (!active) return;
+        setBikes(Array.isArray(data) ? data : data.bikes || []);
+      })
+      .catch((err) => {
+        if (!active) return;
+        setBikesError(errorMessage(err));
+      })
+      .finally(() => {
+        if (active) setLoadingBikes(false);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, []);
 
   async function handleSubmit(e) {
     e.preventDefault();
@@ -21,7 +49,7 @@ export default function Report() {
 
     const parsedBikeId = bikeId.trim();
     if (!/^[1-9]\d{0,9}$/.test(parsedBikeId)) {
-      setError('Bike ID must be a positive whole number.');
+      setError('Please select a bike.');
       return;
     }
 
@@ -62,9 +90,15 @@ export default function Report() {
   return (
     <Page title="Report damage">
       <div className="card">
-        <p style={{ marginTop: 0 }}>
+        <p>
           Found a broken or damaged bike? Submit a report below so an admin can inspect it.
         </p>
+
+        {bikesError && (
+          <p className="alert alert-error" role="alert">
+            Could not load bikes: {bikesError}
+          </p>
+        )}
 
         {error && (
           <p className="alert alert-error" role="alert">
@@ -81,18 +115,24 @@ export default function Report() {
 
         <form onSubmit={handleSubmit} noValidate>
           <div className="field">
-            <label htmlFor="report-bike-id">Bike ID (required)</label>
-            <input
+            <label htmlFor="report-bike-id">Bike</label>
+            <select
               id="report-bike-id"
               name="bike_id"
-              type="number"
-              min="1"
-              step="1"
               value={bikeId}
               onChange={(e) => setBikeId(e.target.value)}
-              placeholder="e.g. 3"
+              disabled={loadingBikes || bikes.length === 0}
               required
-            />
+            >
+              <option value="">
+                {loadingBikes ? 'Loading bikes...' : 'Select a bike'}
+              </option>
+              {bikes.map((bike) => (
+                <option key={bike.bike_id} value={bike.bike_id}>
+                  Bike #{bike.bike_id} ({bike.status})
+                </option>
+              ))}
+            </select>
           </div>
 
           <div className="field">
@@ -110,7 +150,7 @@ export default function Report() {
           </div>
 
           <div className="field">
-            <label htmlFor="report-description">Description (required)</label>
+            <label htmlFor="report-description">Description</label>
             <textarea
               id="report-description"
               name="description"
@@ -121,9 +161,9 @@ export default function Report() {
               placeholder="Describe the damage (e.g. flat front tire, broken brake lever)"
               required
             />
-            <small>
+            <p className="hint">
               {description.length}/{MAX_DESCRIPTION} characters
-            </small>
+            </p>
           </div>
 
           <button type="submit" className="btn" style={{ marginTop: '1rem' }} disabled={submitting}>
