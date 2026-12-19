@@ -170,13 +170,21 @@ React app made with Vite, in the `frontend/` folder. It talks only to the Expres
 
 ### How to run
 1. Start the API first (see Backend, `npm run dev` in the repo root).
-2. In a second terminal: `cd frontend`, then `npm install`
+2. In a second terminal: `cd frontend`, then `npm install` (needs Node.js 22.22 or newer)
 3. Copy `frontend/.env.example` to `frontend/.env`. `VITE_API_URL` is the address of the API; the default is right for a local API.
 4. `npm run dev`, then open http://localhost:5173
 5. Production build: `npm run build`, then `npm run preview` (http://localhost:4173)
 6. Automated tests: `npm test` (inside `frontend/`; no API or database needed)
 
 Deployed link: not deployed yet.
+
+### Try it
+With the seeded database and the API running:
+1. **Rider:** create an account in the app. Choose a station, then a bike, then **Unlock**.
+2. Scan the bike's QR code or type it. Bikes 1, 2 and 3 are free at the start, with the codes `QR-0001`, `QR-0002` and `QR-0003`. Browsers only allow the camera on `localhost` or over HTTPS; typing the code always works.
+3. To see the bike move on the map, run `npm run device -- <bikeId>` in the repo root during the ride (see Backend, step 7).
+4. Choose a return station and end the ride. The summary shows the distance, CO2 saved, calories, time and cost in EGP, and the ride appears in **History**.
+5. **Admin:** register a second account, run `UPDATE users SET role = 'admin' WHERE email = '...';` in pgAdmin, and log in again. Admins get their own menu and can't unlock bikes.
 
 ### Structure
 ```
@@ -189,7 +197,7 @@ frontend/
 |   |-- context/AuthContext.jsx   user (id, role), login(), logout()
 |   |-- styles/                   tokens.css (colours), app.css (shared classes)
 |   |-- components/               ProtectedRoute, Page, Navbar, OfflineBanner, InstallButton, AuthCard
-|   `-- pages/                    one file per page, admin pages in admin/
+|   `-- pages/                    one file per page (some with their own .css), admin pages in admin/
 `-- tests/              Vitest + Testing Library
 ```
 - **Token:** login stores the JWT in `localStorage` and `api/client.js` adds it to every request. When the API answers 401 to that token, or the token expires, the user is logged out and sent to `/login`.
@@ -202,15 +210,15 @@ frontend/
 |------|-------|-----------|--------|--------------|--------|
 | Register | `/register` | POST /api/auth/register | public | US-001, US-021 | done |
 | Login | `/login` | POST /api/auth/login | public | US-001, US-021 | done |
-| Stations | `/stations` | GET /api/stations | rider | US-004 | to do |
-| Bikes | `/bikes` | GET /api/bikes | rider | US-002 | to do |
-| Unlock (QR) | `/unlock/:bikeId` | POST /api/bikes/:id/unlock | rider | US-003, US-010, US-015, US-016 | to do |
-| Active ride | `/ride` | GET /api/bikes/:id/location, POST /api/rentals/:id/end | rider | US-007, US-011, US-017, US-018 | to do |
-| History | `/history` | GET /api/rentals/history | rider | US-010, US-011 | to do |
+| Stations | `/stations` | GET /api/stations | rider | US-004 | done |
+| Bikes | `/bikes` | GET /api/bikes, GET /api/stations | rider | US-002 | done |
+| Unlock (QR) | `/unlock/:bikeId` | POST /api/bikes/:id/unlock | rider | US-003, US-010, US-015, US-016 | done |
+| Active ride | `/ride` | GET /api/rentals/history, GET /api/stations, GET /api/bikes/:id/location, POST /api/rentals/:id/end | rider | US-007, US-011, US-017, US-018 | done |
+| History | `/history` | GET /api/rentals/history | rider | US-010, US-011 | done |
 | Profile & stats | `/profile` | GET/PATCH /api/users/me, GET /api/users/me/stats | rider | US-014, US-017, US-022 | to do |
 | Report damage | `/report` | POST /api/reports | rider | US-012 | to do |
 | Admin: stations | `/admin/stations` | GET/POST /api/stations | admin | US-004, US-019 | to do |
 | Admin: bikes | `/admin/bikes` | GET/POST /api/bikes, PATCH /api/bikes/:id/status | admin | US-019, US-030 | to do |
-| Admin: reports | `/admin/reports` | GET /api/reports | admin | US-019, US-031 | to do |
-| Admin: statistics | `/admin/stats` | GET /api/admin/stats | admin | US-019, US-035 | to do |
+| Admin: reports | `/admin/reports` | GET /api/reports | admin | US-019, US-031 | done |
+| Admin: statistics | `/admin/stats` | GET /api/admin/stats | admin | US-019, US-035 | done |
 | Offline page | `/offline.html` | none (static) | public | no story (PWA requirement) | to do |
