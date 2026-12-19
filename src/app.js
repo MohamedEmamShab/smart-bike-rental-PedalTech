@@ -6,10 +6,15 @@ const routes = require('./routes');
 const { notFound, errorHandler } = require('./middleware/errorHandler');
 
 const app = express();
+app.set('trust proxy', 1);
 
 // The order matters: each middleware is a filter the request passes through.
 app.use(helmet());                          // 1 security headers, hides X-Powered-By
-app.use(cors());                            // 2 which origins may call us (React in M4)
+app.use(cors({
+  origin: process.env.FRONTEND_URL
+    ? process.env.FRONTEND_URL.split(',').map((o) => o.trim())
+    : ['http://localhost:5173'],
+}));                        // 2 which origins may call us (React in M4)
 if (process.env.NODE_ENV !== 'test') {
   app.use(morgan('dev'));                   // 3 request log: GET /api/bikes 200 4.1 ms
 }
