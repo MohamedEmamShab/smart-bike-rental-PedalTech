@@ -184,7 +184,8 @@ With the seeded database and the API running:
 2. Scan the bike's QR code or type it. Bikes 1, 2 and 3 are free at the start, with the codes `QR-0001`, `QR-0002` and `QR-0003`. Browsers only allow the camera on `localhost` or over HTTPS; typing the code always works.
 3. To see the bike move on the map, run `npm run device -- <bikeId>` in the repo root during the ride (see Backend, step 7).
 4. Choose a return station and end the ride. The summary shows the distance, CO2 saved, calories, time and cost in EGP, and the ride appears in **History**.
-5. **Admin:** register a second account, run `UPDATE users SET role = 'admin' WHERE email = '...';` in pgAdmin, and log in again. Admins get their own menu and can't unlock bikes.
+5. **Profile** shows your totals and lets you change your name and phone number. **Report** sends a damage report about a bike.
+6. **Admin:** register a second account, run `UPDATE users SET role = 'admin' WHERE email = '...';` in pgAdmin, and log in again. Admins get their own menu and can't unlock bikes. There you can see the statistics, add a station and read the damage reports.
 
 ### Structure
 ```
@@ -215,9 +216,9 @@ frontend/
 | Unlock (QR) | `/unlock/:bikeId` | POST /api/bikes/:id/unlock | rider | US-003, US-010, US-015, US-016 | done |
 | Active ride | `/ride` | GET /api/rentals/history, GET /api/stations, GET /api/bikes/:id/location, POST /api/rentals/:id/end | rider | US-007, US-011, US-017, US-018 | done |
 | History | `/history` | GET /api/rentals/history | rider | US-010, US-011 | done |
-| Profile & stats | `/profile` | GET/PATCH /api/users/me, GET /api/users/me/stats | rider | US-014, US-017, US-022 | to do |
-| Report damage | `/report` | POST /api/reports | rider | US-012 | to do |
-| Admin: stations | `/admin/stations` | GET/POST /api/stations | admin | US-004, US-019 | to do |
+| Profile & stats | `/profile` | GET/PATCH /api/users/me, GET /api/users/me/stats | rider | US-014, US-017, US-022 | done |
+| Report damage | `/report` | GET /api/bikes, POST /api/reports | rider | US-012 | done |
+| Admin: stations | `/admin/stations` | GET/POST /api/stations | admin | US-004, US-019 | done |
 | Admin: bikes | `/admin/bikes` | GET/POST /api/bikes, PATCH /api/bikes/:id/status | admin | US-019, US-030 | to do |
 | Admin: reports | `/admin/reports` | GET /api/reports | admin | US-019, US-031 | done |
 | Admin: statistics | `/admin/stats` | GET /api/admin/stats | admin | US-019, US-035 | done |
