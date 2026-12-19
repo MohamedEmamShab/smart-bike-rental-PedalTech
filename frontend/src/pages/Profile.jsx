@@ -26,6 +26,7 @@ export default function Profile() {
   const [user, setUser] = useState(null); // null = still loading
   const [stats, setStats] = useState(null);
   const [error, setError] = useState('');
+  const [reload, setReload] = useState(0); // add 1 to load the page again
 
   // The edit form
   const [name, setName] = useState('');
@@ -50,7 +51,7 @@ export default function Profile() {
     return () => {
       ignore = true;
     };
-  }, []);
+  }, [reload]);
 
   async function handleSubmit(event) {
     event.preventDefault();
@@ -81,9 +82,18 @@ export default function Profile() {
     }
   }
 
+    function retry() {
+    setError('');
+    setReload((n) => n + 1);
+  }
   return (
     <Page title="Profile">
-      {error && <p className="alert alert-error" role="alert">{error}</p>}
+            {error && (
+        <>
+          <p className="alert alert-error" role="alert">{error}</p>
+          <button type="button" className="btn btn-outline" onClick={retry}>Try again</button>
+        </>
+      )}
       {!error && !(user && stats) && <p>Loading…</p>}
 
       {user && stats && (
@@ -136,7 +146,7 @@ export default function Profile() {
             </div>
             {saveError && <p className="alert alert-error" role="alert">{saveError}</p>}
             {saved && <p role="status">Profile saved.</p>}
-            <button type="submit" className="btn" disabled={saving}>
+            <button type="submit" className="btn" style={{ marginTop: '1rem' }} disabled={saving}>
               {saving ? 'Saving…' : 'Save changes'}
             </button>
           </form>
