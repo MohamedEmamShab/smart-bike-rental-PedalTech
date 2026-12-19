@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import Page from '../components/Page';
 import api, { errorMessage } from '../api/client';
 
@@ -18,29 +18,22 @@ export default function Report() {
   const [error, setError] = useState('');
   const [success, setSuccess] = useState(null);
 
-  useEffect(() => {
-    let active = true;
+  const loadBikes = useCallback(async () => {
     setLoadingBikes(true);
     setBikesError('');
-
-    api
-      .get('/bikes')
-      .then(({ data }) => {
-        if (!active) return;
-        setBikes(Array.isArray(data) ? data : data.bikes || []);
-      })
-      .catch((err) => {
-        if (!active) return;
-        setBikesError(errorMessage(err));
-      })
-      .finally(() => {
-        if (active) setLoadingBikes(false);
-      });
-
-    return () => {
-      active = false;
-    };
+    try {
+      const { data } = await api.get('/bikes');
+      setBikes(Array.isArray(data) ? data : data.bikes || []);
+    } catch (err) {
+      setBikesError(errorMessage(err));
+    } finally {
+      setLoadingBikes(false);
+    }
   }, []);
+
+  useEffect(() => {
+    loadBikes();
+  }, [loadBikes]);
 
   async function handleSubmit(e) {
     e.preventDefault();
@@ -95,9 +88,18 @@ export default function Report() {
         </p>
 
         {bikesError && (
-          <p className="alert alert-error" role="alert">
-            Could not load bikes: {bikesError}
-          </p>
+          <div className="alert alert-error" role="alert">
+            <p>Could not load bikes: {bikesError}</p>
+            <button
+              type="button"
+              className="btn btn-outline"
+              style={{ marginTop: '0.75rem' }}
+              onClick={loadBikes}
+              disabled={loadingBikes}
+            >
+              Try again
+            </button>
+          </div>
         )}
 
         {error && (
