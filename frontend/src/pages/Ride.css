@@ -1,0 +1,45 @@
+.ride-details h2,
+.card > h2 {
+  font-size: 1.1rem;
+}
+
+.ride-timer-label {
+  margin-top: 1rem;
+  color: var(--muted);
+}
+
+.ride-timer {
+  font-variant-numeric: tabular-nums;
+  font-size: 2rem;
+  font-weight: 700;
+}
+
+.ride-section-title {
+  margin-bottom: 0.5rem;
+  font-size: 1.1rem;
+}
+
+.ride-map {
+  width: 100%;
+  height: 16rem;
+  border-radius: var(--radius);
+  z-index: 0;
+}
+
+.ride-summary-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr));
+  gap: 0.75rem;
+}
+
+.ride-metric strong {
+  display: block;
+  margin-top: 0.35rem;
+  font-size: 1.2rem;
+}
+
+.ride-back-link,
+.ride-retry,
+.ride-end-button {
+  margin-top: 1rem;
+}
