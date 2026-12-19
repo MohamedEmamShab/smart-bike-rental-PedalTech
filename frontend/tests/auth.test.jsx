@@ -88,7 +88,7 @@ describe('login', () => {
 
   test('stores the token and returns to the page that was asked for', async () => {
     const token = makeToken();
-    const requests = mockApi(() => [200, { token }]);
+    const requests = mockApi((config) => [200, config.url === '/auth/login' ? { token } : []]);
     renderApp('/history');
     await signIn();
     await heading('History');
