@@ -1,0 +1,65 @@
+.admin-bikes-heading {
+  font-size: 1.1rem;
+}
+
+.admin-bikes-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.admin-bikes-status {
+  flex: none;
+  font-weight: 700;
+  text-transform: capitalize;
+}
+
+.admin-bikes-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+}
+
+.admin-bikes-gap {
+  margin-top: 1rem;
+}
+
+.admin-qr {
+  text-align: center;
+}
+
+.admin-qr img {
+  display: block;
+  margin: 0.75rem auto;
+  image-rendering: pixelated; /* keeps the QR squares sharp when scaled */
+}
+
+.admin-qr .admin-bikes-actions {
+  justify-content: center;
+}
+
+/* Printing: only the new bike's QR code, without the menu or buttons */
+@media print {
+  body * {
+    visibility: hidden;
+  }
+
+  .admin-qr,
+  .admin-qr * {
+    visibility: visible;
+  }
+
+  .card.admin-qr {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    border: none;
+  }
+
+  .admin-qr .no-print {
+    display: none;
+  }
+}
