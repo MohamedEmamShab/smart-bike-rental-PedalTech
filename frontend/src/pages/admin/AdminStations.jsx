@@ -83,7 +83,18 @@ export default function AdminStations() {
 
   return (
     <Page title="Stations">
-      {error && <p className="alert alert-error" role="alert">{error}</p>}
+      {error && (
+        <>
+          <p className="alert alert-error" role="alert">{error}</p>
+          <button
+            type="button"
+            className="btn btn-outline"
+            onClick={() => { setError(''); setReload((n) => n + 1); }}
+          >
+            Try again
+          </button>
+        </>
+      )}
       {!error && !stations && <p>Loading…</p>}
       {stations?.length === 0 && <p>No stations yet. Add the first one below.</p>}
       {stations?.map((station) => (
