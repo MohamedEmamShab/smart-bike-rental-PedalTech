@@ -69,7 +69,7 @@ src/
 tests/            Jest unit tests + Supertest integration tests
 scripts/          simulate-device.js (bike lock / GPS simulator, see step 7)
 postman/          exported Postman collections (v2.1)
-docs/copilot/     one GitHub Copilot screenshot per member
+docs/copilot/     GitHub Copilot screenshots
 ```
 Middleware order in `app.js`: helmet → cors → morgan → JSON body (100 kb) → routes → 404 → error handler. Login and register are rate-limited (20 failed attempts / 15 min per IP; successful ones don't count). On every protected request `authenticate` checks the JWT and then that its user still exists, is active and still has the role in the token, so a deactivated, deleted or demoted account loses access at once instead of when the token expires.
 
@@ -185,13 +185,20 @@ With the seeded database and the API running:
 3. To see the bike move on the map, run `npm run device -- <bikeId>` in the repo root during the ride (see Backend, step 7).
 4. Choose a return station and end the ride. The summary shows the distance, CO2 saved, calories, time and cost in EGP, and the ride appears in **History**.
 5. **Profile** shows your totals and lets you change your name and phone number. **Report** sends a damage report about a bike.
-6. **Admin:** register a second account, run `UPDATE users SET role = 'admin' WHERE email = '...';` in pgAdmin, and log in again. Admins get their own menu and can't unlock bikes. There you can see the statistics, add a station and read the damage reports.
+6. **Admin:** register a second account, run `UPDATE users SET role = 'admin' WHERE email = '...';` in pgAdmin, and log in again. Admins get their own menu and can't unlock bikes. There you can see the statistics, add a station, add a bike and print its QR code, change a bike's status and read the damage reports.
+
+### PWA (install and offline use)
+- **Try it:** the service worker only exists in the built app, so use `npm run build` and `npm run preview`, not `npm run dev`. While online, log in and open each page once. Then go offline (browser DevTools: Network, Offline) and reload.
+- **Install:** Chrome and Edge show an **Install app** button. On an iPhone use Share, then Add to Home Screen. Phones need the app on HTTPS.
+- **Works offline:** the app opens with the last saved stations, bikes, rides and profile, and a banner says that the data is saved. A page that can't be loaded shows `offline.html`.
+- **Needs internet:** unlocking a bike, ending a ride, sending a report and every other change. Only GET requests are saved; nothing is sent later by itself.
+- **Where:** the manifest and the caching rules are in `vite.config.js`.
 
 ### Structure
 ```
 frontend/
 |-- index.html  vite.config.js
-|-- public/             static files
+|-- public/             icons/, offline.html, favicon
 |-- src/
 |   |-- main.jsx  App.jsx         all routes
 |   |-- api/client.js             the one Axios instance, errorMessage()
@@ -219,7 +226,7 @@ frontend/
 | Profile & stats | `/profile` | GET/PATCH /api/users/me, GET /api/users/me/stats | rider | US-014, US-017, US-022 | done |
 | Report damage | `/report` | GET /api/bikes, POST /api/reports | rider | US-012 | done |
 | Admin: stations | `/admin/stations` | GET/POST /api/stations | admin | US-004, US-019 | done |
-| Admin: bikes | `/admin/bikes` | GET/POST /api/bikes, PATCH /api/bikes/:id/status | admin | US-019, US-030 | to do |
+| Admin: bikes | `/admin/bikes` | GET/POST /api/bikes, PATCH /api/bikes/:id/status, GET /api/stations | admin | US-019, US-030 | done |
 | Admin: reports | `/admin/reports` | GET /api/reports | admin | US-019, US-031 | done |
 | Admin: statistics | `/admin/stats` | GET /api/admin/stats | admin | US-019, US-035 | done |
-| Offline page | `/offline.html` | none (static) | public | no story (PWA requirement) | to do |
+| Offline page | `/offline.html` | none (static) | public | no story (PWA requirement) | done |
