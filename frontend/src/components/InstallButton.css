@@ -1,0 +1,19 @@
+.install-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.5rem 1rem;
+  border-bottom: 1px solid var(--line);
+  background: var(--gold-tint);
+  font-size: 0.9rem;
+}
+
+/* .btn is full width for forms; here it is a small button next to the text */
+.btn.install-btn {
+  flex: none;
+  width: auto;
+  min-height: 2.5rem;
+  padding: 0.3rem 0.9rem;
+  font-size: 1rem;
+}
