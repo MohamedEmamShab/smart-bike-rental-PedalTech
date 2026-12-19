@@ -176,7 +176,7 @@ React app made with Vite, in the `frontend/` folder. It talks only to the Expres
 5. Production build: `npm run build`, then `npm run preview` (http://localhost:4173)
 6. Automated tests: `npm test` (inside `frontend/`; no API or database needed)
 
-Deployed link: not deployed yet.
+Deployed link: https://smart-bike-rental-pedal-tech-kihm.vercel.app
 
 ### Try it
 With the seeded database and the API running:
